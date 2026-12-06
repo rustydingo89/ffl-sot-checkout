@@ -12,6 +12,8 @@
 
 namespace FflSotCheckout\Dealers;
 
+use FflSotCheckout\Core\DealerRow;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -19,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Importer {
 
-	public const FFL_COLUMNS = array( 'LIC_REGN', 'LIC_DIST', 'LIC_CNTY', 'LIC_TYPE', 'LIC_XPRDTE', 'LIC_SEQN', 'LICENSE_NAME', 'BUSINESS_NAME', 'PREMISE_STREET', 'PREMISE_CITY', 'PREMISE_STATE', 'PREMISE_ZIP_CODE', 'VOICE_PHONE' );
+	public const FFL_COLUMNS = DealerRow::ATF_COLUMNS;
 	private const BATCH      = 400;
 
 	/**
@@ -49,7 +51,7 @@ final class Importer {
 				self::drop( $zt . '_new' );
 				return array(
 					'ok'      => false,
-					'message' => sprintf( 'ZCTA file had only %d rows; kept the current centroids.', $z['rows'] ),
+					'message' => sprintf( 'ZCTA file had only %1$d rows (minimum %2$d); kept the current centroids. For a small demo file, set the minimum rows to 1 (WP-CLI: --min-rows=1).', $z['rows'], min( 1000, $min_rows ) ),
 				);
 			}
 			self::swap( $zt . '_new', $zt );
@@ -77,7 +79,7 @@ final class Importer {
 			self::drop( $dt . '_new' );
 			return array(
 				'ok'      => false,
-				'message' => sprintf( 'FFL list had only %1$d rows (minimum %2$d); kept the last good list.', $d['rows'], $min_rows ),
+				'message' => sprintf( 'Dealer file had only %1$d valid rows (minimum %2$d); kept the last good list. For a small or custom dealer list, set the minimum rows to 1 (WP-CLI: --min-rows=1).', $d['rows'], $min_rows ),
 			);
 		}
 		$geo = $d['geocoded'];
@@ -90,6 +92,7 @@ final class Importer {
 			Repository::STATE_OPTION,
 			array(
 				'month'       => preg_match( '/^\d{4}$/', $month ) ? $month : '',
+				'format'      => $d['format'],
 				'rows'        => $d['rows'],
 				'zips'        => $zips,
 				'geocoded'    => $geo,
@@ -99,7 +102,7 @@ final class Importer {
 		);
 		return array(
 			'ok'       => true,
-			'message'  => sprintf( 'Imported %1$d dealers (%2$d geocoded) and %3$d ZIP centroids.', $d['rows'], $geo, $zips ),
+			'message'  => sprintf( 'Imported %1$d dealers (%2$d geocoded) and %3$d ZIP centroids.', $d['rows'], $geo, $zips ) . ( $d['skipped'] ? sprintf( ' Skipped %d rows without a valid 15-character license number, state or ZIP.', $d['skipped'] ) : '' ),
 			'rows'     => $d['rows'],
 			'zips'     => $zips,
 			'geocoded' => $geo,
@@ -171,99 +174,44 @@ final class Importer {
 				'message' => 'Cannot read the FFL list file.',
 			);
 		}
-		$idx = array_flip( $head );
-		foreach ( self::FFL_COLUMNS as $c ) {
-			if ( ! isset( $idx[ $c ] ) ) {
-				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-				return array(
-					'ok'      => false,
-					'message' => 'FFL list is missing column ' . $c . '.',
-				);
-			}
+		$cols = DealerRow::columns( $head );
+		if ( '' === $cols['format'] ) {
+			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			return array(
+				'ok'      => false,
+				'message' => 'The dealer file header is not recognized. Missing: ' . implode( ', ', $cols['missing'] ) . '. Use the ATF "complete list of FFLs" file, or a CSV with columns license, name, city, state, zip (street and phone optional).',
+			);
 		}
 		self::drop( $table );
 		$dealers_ddl = Repository::dealers_ddl( esc_sql( $table ) );
 		$wpdb->query( $dealers_ddl ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$rows  = 0;
-		$geo   = 0;
-		$batch = array();
-		$seen  = array();
-		$r     = fgetcsv( $fh, 0, $del, '"', '\\' );
-		while ( false !== $r ) {
-			$g    = static fn( $c ) => trim( (string) ( $r[ $idx[ $c ] ] ?? '' ) );
-			$regn = $g( 'LIC_REGN' );
-			$dist = str_pad( $g( 'LIC_DIST' ), 2, '0', STR_PAD_LEFT );
-			$cnty = str_pad( $g( 'LIC_CNTY' ), 3, '0', STR_PAD_LEFT );
-			$type = str_pad( $g( 'LIC_TYPE' ), 2, '0', STR_PAD_LEFT );
-			$xpr  = strtoupper( $g( 'LIC_XPRDTE' ) );
-			$seqn = str_pad( $g( 'LIC_SEQN' ), 5, '0', STR_PAD_LEFT );
-			$key  = strtoupper( $regn . $dist . $cnty . $type . $xpr . $seqn );
-			if ( 15 !== strlen( $key ) || isset( $seen[ $key ] ) ) {
+		$rows    = 0;
+		$geo     = 0;
+		$skipped = 0;
+		$batch   = array();
+		$seen    = array();
+		// Every iteration reads the next line first, so a blank, invalid or
+		// duplicate row can never stall the loop.
+		while ( false !== ( $r = fgetcsv( $fh, 0, $del, '"', '\\' ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition, WordPress.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
+			$d = DealerRow::parse( (array) $r, $cols );
+			if ( null === $d ) {
+				$skipped += ( array( null ) === $r || array( '' ) === $r ) ? 0 : 1;
 				continue;
 			}
-			$seen[ $key ] = true;
-			$zip          = preg_replace( '/\D/', '', $g( 'PREMISE_ZIP_CODE' ) );
-			$zip5         = str_pad( substr( $zip, 0, 5 ), 5, '0', STR_PAD_LEFT );
-			$pt           = $points[ $zip5 ] ?? null;
-			$geo         += $pt ? 1 : 0;
-			$values       = array(
-				$key,
-				$regn,
-				$dist,
-				$type,
-				$xpr,
-				$seqn,
-				mb_substr( $g( 'LICENSE_NAME' ), 0, 191 ),
-				mb_substr( $g( 'BUSINESS_NAME' ), 0, 191 ),
-				mb_substr( $g( 'PREMISE_STREET' ), 0, 191 ),
-				mb_substr( $g( 'PREMISE_CITY' ), 0, 100 ),
-				strtoupper( substr( $g( 'PREMISE_STATE' ), 0, 2 ) ),
-				substr( $zip, 0, 10 ),
-				$zip5,
-				substr( preg_replace( '/\D/', '', $g( 'VOICE_PHONE' ) ), 0, 20 ),
-			);
-			$batch[]      = $pt
-				? $wpdb->prepare(
-					'(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%f,%f)',
-					$values[0],
-					$values[1],
-					$values[2],
-					$values[3],
-					$values[4],
-					$values[5],
-					$values[6],
-					$values[7],
-					$values[8],
-					$values[9],
-					$values[10],
-					$values[11],
-					$values[12],
-					$values[13],
-					$pt[0],
-					$pt[1]
-				)
-				: $wpdb->prepare(
-					'(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL,NULL)',
-					$values[0],
-					$values[1],
-					$values[2],
-					$values[3],
-					$values[4],
-					$values[5],
-					$values[6],
-					$values[7],
-					$values[8],
-					$values[9],
-					$values[10],
-					$values[11],
-					$values[12],
-					$values[13]
-				);
+			if ( isset( $seen[ $d['key'] ] ) ) {
+				continue;
+			}
+			$seen[ $d['key'] ] = true;
+			$pt                = $points[ $d['zip5'] ] ?? null;
+			$geo              += $pt ? 1 : 0;
+			$values            = array( $d['key'], $d['regn'], $d['dist'], $d['type'], $d['expires'], $d['seqn'], $d['license_name'], $d['business_name'], $d['street'], $d['city'], $d['state'], $d['zip'], $d['zip5'], $d['phone'] );
+			$batch[]           = $pt
+				? $wpdb->prepare( '(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%f,%f)', ...array_merge( $values, array( $pt[0], $pt[1] ) ) ) // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- 16 values spread from the array.
+				: $wpdb->prepare( '(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL,NULL)', ...$values ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- 14 values spread from the array.
 			if ( count( $batch ) >= self::BATCH ) {
 				$rows += self::flush_dealers( $table, $batch );
 				$batch = array();
 			}
-			$r = fgetcsv( $fh, 0, $del, '"', '\\' );
 		}
 		$rows += self::flush_dealers( $table, $batch );
 		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
@@ -271,6 +219,8 @@ final class Importer {
 			'ok'       => true,
 			'rows'     => $rows,
 			'geocoded' => $geo,
+			'skipped'  => $skipped,
+			'format'   => $cols['format'],
 			'message'  => '',
 		);
 	}
@@ -310,20 +260,20 @@ final class Importer {
 		$wpdb->query( $zips_ddl ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$rows  = 0;
 		$batch = array();
-		$r     = fgetcsv( $fh, 0, $del, '"', '\\' );
-		while ( false !== $r ) {
+		$seen  = array();
+		while ( false !== ( $r = fgetcsv( $fh, 0, $del, '"', '\\' ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition, WordPress.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 			$zip = trim( (string) ( $r[ $idx['GEOID'] ] ?? '' ) );
 			$lat = trim( (string) ( $r[ $idx['INTPTLAT'] ] ?? '' ) );
 			$lng = trim( (string) ( $r[ $idx['INTPTLONG'] ] ?? '' ) );
-			if ( ! preg_match( '/^\d{5}$/', $zip ) || ! is_numeric( $lat ) || ! is_numeric( $lng ) ) {
+			if ( isset( $seen[ $zip ] ) || ! preg_match( '/^\d{5}$/', $zip ) || ! is_numeric( $lat ) || ! is_numeric( $lng ) ) {
 				continue;
 			}
+			$seen[ $zip ]  = true;
 			$batch[ $zip ] = $wpdb->prepare( '(%s,%f,%f)', $zip, (float) $lat, (float) $lng );
 			if ( count( $batch ) >= self::BATCH ) {
 				$rows += self::flush_zips( $table, $batch );
 				$batch = array();
 			}
-			$r = fgetcsv( $fh, 0, $del, '"', '\\' );
 		}
 		$rows += self::flush_zips( $table, $batch );
 		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
