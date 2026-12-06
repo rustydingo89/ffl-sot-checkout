@@ -74,3 +74,56 @@ jobs:
         with:
           name: ffl-sot-checkout
           path: dist/ffl-sot-checkout.zip
+
+  e2e:
+    name: Browser tests (WordPress + WooCommerce, Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: sqlite3, pdo_sqlite, mbstring, intl, zip
+          coverage: none
+          tools: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Cache WordPress, WooCommerce and WP-CLI downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ffl-sot-e2e
+          key: ffl-sot-e2e-${{ hashFiles('tests/e2e/setup-site.sh') }}
+
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Build the plugin zip
+        run: tools/build-zip.sh "$RUNNER_TEMP/zip"
+
+      - name: Throwaway site (SQLite, fake data only)
+        run: E2E_PLUGIN_ZIP="$RUNNER_TEMP/zip/ffl-sot-checkout.zip" bash tests/e2e/setup-site.sh
+
+      - name: Playwright
+        working-directory: tests/e2e
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-report
+          path: |
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
+            ${{ runner.temp }}/ffl-e2e-site/server.log
+            ${{ runner.temp }}/ffl-e2e-site/wordpress/wp-content/debug.log
+          retention-days: 7

@@ -18,6 +18,9 @@ Thanks for helping. This plugin touches regulated sales, so the bar is correctne
 composer update
 vendor/bin/phpunit
 vendor/bin/phpcs
+# Browser tests (optional but required for checkout UI changes):
+cd tests/e2e && npm ci && npx playwright install chromium
+bash setup-site.sh && npx playwright test
 ```
 
 Put decision logic in `src/Core` (pure PHP) with a unit test, and keep the WordPress layer thin. For UI changes, include before and after screenshots from the local demo (see Development in README.md).

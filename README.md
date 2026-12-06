@@ -195,9 +195,12 @@ vendor/bin/phpunit       # 104 tests: restrictions, fees, pickup, checkout rules
 vendor/bin/phpcs         # WordPress Coding Standards
 node --test tests/js/*.test.js   # checkout and admin JS helpers
 tools/build-zip.sh dist  # the installable zip (runtime files only)
+# Browser tests (needs PHP with pdo_sqlite, Node, curl, unzip; no Docker):
+#   cd tests/e2e && npm ci && npx playwright install chromium
+#   bash setup-site.sh && npx playwright test
 ```
 
-Continuous integration lives in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs `php -l` on PHP 8.1–8.4, PHPUnit, PHPCS, a JS syntax check, the JS tests, and builds and checks the plugin zip.
+Continuous integration lives in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs `php -l` on PHP 8.1–8.4, PHPUnit, PHPCS, a JS syntax check, the JS tests, builds and checks the plugin zip, and the Playwright browser suite against a throwaway WordPress + WooCommerce site (SQLite, fake data only). See [tests/e2e/README.md](tests/e2e/README.md).
 
 Translations: [`languages/ffl-sot-checkout.pot`](languages/ffl-sot-checkout.pot) (`wp i18n make-pot . languages/ffl-sot-checkout.pot --exclude=vendor,tests,demo,tools`).
 

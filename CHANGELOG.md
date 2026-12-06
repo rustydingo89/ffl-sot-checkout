@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+- **Browser end-to-end tests** in CI (`tests/e2e/`): Playwright drives a throwaway WordPress
+  + WooCommerce site on SQLite with the demo's fake data. Specs cover accessory vs FFL vs NFA
+  checkout fields, picking a dealer by ZIP, the EXAMPLE state-restriction rules, and the setup
+  wizard. The site is built from the plugin zip, not the working tree. See
+  [tests/e2e/README.md](tests/e2e/README.md).
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

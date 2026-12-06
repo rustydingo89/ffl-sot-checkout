@@ -21,6 +21,7 @@ This plugin was planned, written, tested and documented by Grok Bot agents. This
 | 2026-12-05 | The owner raises the bar: substantial Grok tools, real tests in CI, a demo GIF and an architecture diagram. |
 | 2026-12-05 → 2026-12-06 | Anvil writes the plugin and tests it on a box-local WordPress 7.1 + WooCommerce 11.3 + SQLite install with fake data. It runs block and classic checkout end to end, captures screenshots and the GIF, writes the docs, and pushes v0.1 to the private repo. |
 | 2026-12-06 | Anvil runs the optional Grok tools live against the xAI Responses API with demo/fake data only, and records the result in this file. |
+| 2026-12-06 | Week 1 of a weekly improvement cycle ([ROADMAP.md](ROADMAP.md)). A Grok Bot executor helper adds Playwright browser tests against a throwaway WordPress + WooCommerce site on SQLite (fake data only): checkout fields for accessory / FFL / NFA carts, picking a dealer, the EXAMPLE state-restriction rules, and the setup wizard. CI builds the plugin zip and runs the suite against that zip. |
 
 ## What Forge contributed, and the rules attached
 

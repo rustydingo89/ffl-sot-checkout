@@ -1,0 +1,13 @@
+{
+  "name": "ffl-sot-checkout-e2e",
+  "private": true,
+  "description": "Browser tests for FFL/SOT Checkout against a throwaway WordPress + WooCommerce site with fake data.",
+  "license": "MIT",
+  "scripts": {
+    "site": "bash setup-site.sh",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
