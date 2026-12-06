@@ -66,7 +66,7 @@ final class SettingsPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$page     = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 		$is_order = function_exists( 'wc_get_page_screen_id' ) && in_array( $hook, array( 'post.php', wc_get_page_screen_id( 'shop-order' ) ), true );
-		if ( in_array( $page, array( self::SLUG, FlagSuggestions::PAGE ), true ) || $is_order || 'edit.php' === $hook ) {
+		if ( in_array( $page, array( self::SLUG, FlagSuggestions::PAGE, SetupWizard::PAGE, 'wc-orders' ), true ) || $is_order || in_array( $hook, array( 'edit.php', 'edit-tags.php' ), true ) ) {
 			wp_enqueue_style( 'ffl-sot-admin', FFL_SOT_URL . 'assets/css/admin.css', array(), FFL_SOT_VERSION );
 			wp_enqueue_script( 'ffl-sot-admin', FFL_SOT_URL . 'assets/js/admin.js', array(), FFL_SOT_VERSION, true );
 		}
@@ -74,6 +74,7 @@ final class SettingsPage {
 
 	private static function tabs(): array {
 		return array(
+			'setup'        => __( 'Setup', 'ffl-sot-checkout' ),
 			'general'      => __( 'General', 'ffl-sot-checkout' ),
 			'restrictions' => __( 'Restrictions', 'ffl-sot-checkout' ),
 			'dealers'      => __( 'Dealer list', 'ffl-sot-checkout' ),
@@ -98,11 +99,11 @@ final class SettingsPage {
 				'allow_nonresident_long_gun' => array( 'checkbox', __( 'Allow out-of-state buyers to pick up rifles and shotguns', 'ffl-sot-checkout' ), __( 'Off by default. Handguns, receivers, other firearms and NFA items are always home-state residents only for pickup; out-of-state buyers must ship to a dealer.', 'ffl-sot-checkout' ) ),
 			),
 			__( 'Transfer fees', 'ffl-sot-checkout' ) => array(
-				'fee_pickup'   => array( 'money', __( 'In-store pickup', 'ffl-sot-checkout' ), '' ),
-				'fee_handgun'  => array( 'money', __( 'Ship to dealer: handgun / receiver / other firearm', 'ffl-sot-checkout' ), '' ),
-				'fee_long_gun' => array( 'money', __( 'Ship to dealer: rifle / shotgun', 'ffl-sot-checkout' ), '' ),
-				'fee_nfa'      => array( 'money', __( 'Ship to dealer: NFA item', 'ffl-sot-checkout' ), '' ),
-				'fee_mode'     => array(
+				'fee_pickup'     => array( 'money', __( 'In-store pickup', 'ffl-sot-checkout' ), '' ),
+				'fee_handgun'    => array( 'money', __( 'Ship to dealer: handgun / receiver / other firearm', 'ffl-sot-checkout' ), '' ),
+				'fee_long_gun'   => array( 'money', __( 'Ship to dealer: rifle / shotgun', 'ffl-sot-checkout' ), '' ),
+				'fee_nfa'        => array( 'money', __( 'Ship to dealer: NFA item', 'ffl-sot-checkout' ), '' ),
+				'fee_mode'       => array(
 					'select',
 					__( 'Multiple items', 'ffl-sot-checkout' ),
 					'',
@@ -111,8 +112,18 @@ final class SettingsPage {
 						'per_item'     => __( 'Charge per item', 'ffl-sot-checkout' ),
 					),
 				),
-				'pickup_label' => array( 'text', __( 'Pickup rate label', 'ffl-sot-checkout' ), '' ),
-				'dealer_label' => array( 'text', __( 'Ship-to-dealer rate label', 'ffl-sot-checkout' ), '' ),
+				'fee_display'    => array(
+					'select',
+					__( 'Show the fee as', 'ffl-sot-checkout' ),
+					__( 'A separate fee line keeps the transfer fee apart from shipping in totals, emails and reports. The pickup / ship-to-dealer choice then shows as free.', 'ffl-sot-checkout' ),
+					array(
+						'shipping' => __( 'The price of the pickup / ship-to-dealer choice', 'ffl-sot-checkout' ),
+						'fee'      => __( 'A separate fee line in the totals', 'ffl-sot-checkout' ),
+					),
+				),
+				'fee_line_label' => array( 'text', __( 'Fee line label', 'ffl-sot-checkout' ), __( 'Used when the fee is a separate line.', 'ffl-sot-checkout' ) ),
+				'pickup_label'   => array( 'text', __( 'Pickup rate label', 'ffl-sot-checkout' ), '' ),
+				'dealer_label'   => array( 'text', __( 'Ship-to-dealer rate label', 'ffl-sot-checkout' ), '' ),
 			),
 			__( 'Checkout copy', 'ffl-sot-checkout' ) => array(
 				'eligibility_text' => array( 'textarea', __( 'Eligibility statement', 'ffl-sot-checkout' ), __( 'Required checkbox on every FFL order. Write it for your shop.', 'ffl-sot-checkout' ) ),
@@ -134,7 +145,7 @@ final class SettingsPage {
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general';
 		$tab = isset( self::tabs()[ $tab ] ) ? $tab : 'general';
 		// phpcs:enable
-		echo '<div class="wrap ffl-sot-admin"><h1>' . esc_html__( 'FFL/SOT Checkout', 'ffl-sot-checkout' ) . '</h1>';
+		echo '<div class="wrap ffl-sot-admin"><h1 class="wp-heading-inline">' . esc_html__( 'FFL/SOT Checkout', 'ffl-sot-checkout' ) . '</h1> <a class="page-title-action" href="' . esc_url( SetupWizard::url() ) . '">' . esc_html__( 'Run setup wizard', 'ffl-sot-checkout' ) . '</a><hr class="wp-header-end">';
 		echo '<p class="ffl-sot-legal"><strong>' . esc_html__( 'Not legal advice.', 'ffl-sot-checkout' ) . '</strong> ' . esc_html__( 'This plugin applies the settings and rules you configure. You, the licensed dealer, are responsible for compliance with federal, state and local law.', 'ffl-sot-checkout' ) . '</p>';
 		echo '<nav class="nav-tab-wrapper">';
 		foreach ( self::tabs() as $k => $label ) {
@@ -209,6 +220,10 @@ final class SettingsPage {
 		echo '</td></tr>';
 	}
 
+	private static function tab_setup(): void {
+		SetupWizard::render_checklist();
+	}
+
 	private static function tab_general(): void {
 		self::form_open( 'general' );
 		foreach ( self::general_fields() as $section => $fields ) {
@@ -239,7 +254,7 @@ final class SettingsPage {
 		self::field( 'restrictions_enabled', array( 'checkbox', __( 'Enforce restriction rules', 'ffl-sot-checkout' ), __( 'Blocks the cart and checkout (server side) and hides payment methods while a rule matches.', 'ffl-sot-checkout' ) ) );
 		echo '<tr><th scope="row"><label for="ffl_sot_reviewed">' . esc_html__( 'Rules last reviewed with counsel', 'ffl-sot-checkout' ) . '</label></th><td><input type="date" id="ffl_sot_reviewed" name="ffl_sot[restrictions_reviewed_on]" value="' . esc_attr( $reviewed ) . '"></td></tr></table>';
 
-		$classes = array( '*' => __( 'Any item', 'ffl-sot-checkout' ) ) + ProductClass::labels();
+		$classes = array( '*' => __( 'Any item', 'ffl-sot-checkout' ) ) + array_slice( \FflSotCheckout\Products::class_options(), 1, null, true );
 		echo '<h2>' . esc_html__( 'Rules', 'ffl-sot-checkout' ) . '</h2><p class="description">' . esc_html__( 'A rule blocks the listed product classes when the destination (where the item is delivered: the address, the receiving dealer, or your shop for pickup) and/or the buyer\'s state of residence matches. ZIP prefixes narrow a rule to localities (destination only). Add rules from code with the ffl_sot_restriction_rules filter.', 'ffl-sot-checkout' ) . '</p>';
 		echo '<table class="widefat ffl-sot-rules"><thead><tr><th>' . esc_html__( 'ID', 'ffl-sot-checkout' ) . '</th><th>' . esc_html__( 'Classes', 'ffl-sot-checkout' ) . '</th><th>' . esc_html__( 'States / ZIP prefixes', 'ffl-sot-checkout' ) . '</th><th>' . esc_html__( 'Applies to', 'ffl-sot-checkout' ) . '</th><th>' . esc_html__( 'Message and source', 'ffl-sot-checkout' ) . '</th><th></th></tr></thead><tbody>';
 		$i = 0;
@@ -366,9 +381,9 @@ final class SettingsPage {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" enctype="multipart/form-data" class="ffl-sot-card">';
 		wp_nonce_field( 'ffl_sot_import' );
 		echo '<input type="hidden" name="action" value="ffl_sot_import"><table class="form-table" role="presentation">';
-		echo '<tr><th><label for="ffl_sot_ffl_file">' . esc_html__( 'ATF FFL list (.csv / .txt)', 'ffl-sot-checkout' ) . '</label></th><td><input type="file" id="ffl_sot_ffl_file" name="ffl_file" accept=".csv,.txt"></td></tr>';
+		echo '<tr><th><label for="ffl_sot_ffl_file">' . esc_html__( 'Dealer list (.csv / .txt)', 'ffl-sot-checkout' ) . '</label></th><td><input type="file" id="ffl_sot_ffl_file" name="ffl_file" accept=".csv,.txt"><p class="description">' . esc_html__( 'The ATF "complete list of FFLs" file, or your own CSV with a header row: license, name, city, state, zip (street and phone optional). The license column needs the full 15-character FFL number.', 'ffl-sot-checkout' ) . '</p><pre class="ffl-sot-sample">license,name,street,city,state,zip,phone' . "\n" . '9-00-001-01-6A-00001,Example Arms (DEMO),100 Sample St,Demoville,YY,00101,555-010-0001</pre></td></tr>';
 		echo '<tr><th><label for="ffl_sot_zcta_file">' . esc_html__( 'Census ZCTA gazetteer (.txt)', 'ffl-sot-checkout' ) . '</label></th><td><input type="file" id="ffl_sot_zcta_file" name="zcta_file" accept=".txt,.csv"><p class="description">' . esc_html__( 'Needed on the first import; optional afterwards.', 'ffl-sot-checkout' ) . '</p></td></tr>';
-		echo '<tr><th><label for="ffl_sot_min_rows">' . esc_html__( 'Minimum rows', 'ffl-sot-checkout' ) . '</label></th><td><input type="number" min="1" id="ffl_sot_min_rows" name="min_rows" value="' . esc_attr( (string) Settings::get( 'dealer_min_rows' ) ) . '" class="small-text"></td></tr>';
+		echo '<tr><th><label for="ffl_sot_min_rows">' . esc_html__( 'Minimum rows', 'ffl-sot-checkout' ) . '</label></th><td><input type="number" min="1" id="ffl_sot_min_rows" name="min_rows" value="' . esc_attr( (string) Settings::get( 'dealer_min_rows' ) ) . '" class="small-text" style="width:8em"><p class="description">' . esc_html__( 'Safety check for the monthly ATF list: a file with fewer valid rows never replaces the current list.', 'ffl-sot-checkout' ) . '</p><label><input type="checkbox" name="short_list" value="1"> ' . esc_html__( 'This is my own short list: skip the minimum-row check for this import', 'ffl-sot-checkout' ) . '</label></td></tr>';
 		/* translators: %s: max upload size. */
 		echo '</table><p class="description">' . esc_html( sprintf( __( 'Max upload size on this server: %s. The full ATF list is large; use WP-CLI if the upload is refused.', 'ffl-sot-checkout' ), size_format( wp_max_upload_size() ) ) ) . '</p>';
 		submit_button( __( 'Import', 'ffl-sot-checkout' ) );
@@ -385,12 +400,13 @@ final class SettingsPage {
 		$zcta = isset( $_FILES['zcta_file']['tmp_name'] ) && is_uploaded_file( $_FILES['zcta_file']['tmp_name'] ) ? $_FILES['zcta_file']['tmp_name'] : null;
 		$name = isset( $_FILES['ffl_file']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['ffl_file']['name'] ) ) : '';
 		// phpcs:enable
-		$min = isset( $_POST['min_rows'] ) ? max( 1, absint( $_POST['min_rows'] ) ) : (int) Settings::get( 'dealer_min_rows' );
+		$min   = isset( $_POST['min_rows'] ) ? max( 1, absint( $_POST['min_rows'] ) ) : (int) Settings::get( 'dealer_min_rows' );
+		$short = ! empty( $_POST['short_list'] );
 		if ( ! $ffl ) {
 			self::notice( 'error', __( 'Choose the ATF FFL list file.', 'ffl-sot-checkout' ) );
 		} else {
 			$month = preg_match( '/(\d{4})-ffl-list/i', $name, $m ) ? $m[1] : '';
-			$r     = Importer::run( $ffl, $zcta, $month, $min );
+			$r     = Importer::run( $ffl, $zcta, $month, $short ? 1 : $min );
 			self::notice( $r['ok'] ? 'success' : 'error', $r['message'] );
 			Settings::update( array( 'dealer_min_rows' => (string) $min ) );
 		}
@@ -444,6 +460,53 @@ final class SettingsPage {
 
 	/* ----- Save ----- */
 
+	/**
+	 * Clean and check the shop fields (General tab and setup wizard).
+	 *
+	 * @param array $in Raw values keyed by setting name.
+	 * @return array{values:array<string,string>,warnings:string[]}
+	 */
+	public static function validate_shop( array $in ): array {
+		$warn   = array();
+		$states = Settings::states();
+		$home   = strtoupper( sanitize_text_field( (string) ( $in['home_state'] ?? '' ) ) );
+		if ( '' !== $home && ! isset( $states[ $home ] ) ) {
+			/* translators: %s: state code. */
+			$warn[] = sprintf( __( '"%s" is not a US state code. Home state was not set.', 'ffl-sot-checkout' ), $home );
+			$home   = '';
+		}
+		$zip = trim( sanitize_text_field( (string) ( $in['shop_zip'] ?? '' ) ) );
+		if ( '' !== $zip && ! preg_match( '/^\d{5}(-\d{4})?$/', $zip ) ) {
+			/* translators: %s: ZIP typed. */
+			$warn[] = sprintf( __( '"%s" is not a 5-digit ZIP code. It was saved as typed; ZIP-prefix rules may not match pickup orders.', 'ffl-sot-checkout' ), $zip );
+		}
+		$lic_raw = trim( sanitize_text_field( (string) ( $in['own_license'] ?? '' ) ) );
+		$lic     = License::normalize( $lic_raw );
+		if ( '' !== $lic_raw && 15 !== strlen( $lic ) ) {
+			$warn[] = __( 'Your FFL number should be the full 15 characters (X-XX-XXX-XX-XX-XXXXX). It was saved as typed, and it is matched on the first 3 and last 5 characters only.', 'ffl-sot-checkout' );
+		} elseif ( '' !== $lic_raw && ! License::is_plausible( $lic ) ) {
+			$warn[] = __( 'Your FFL number does not look like an ATF license number. Check it.', 'ffl-sot-checkout' );
+		}
+		$email_raw = trim( (string) ( $in['documents_email'] ?? '' ) );
+		$email     = sanitize_email( $email_raw );
+		if ( '' !== $email_raw && ! is_email( $email ) ) {
+			/* translators: %s: email typed. */
+			$warn[] = sprintf( __( '"%s" is not a valid email address, so the dealer documents email was left empty.', 'ffl-sot-checkout' ), $email_raw );
+			$email  = '';
+		}
+		return array(
+			'values'   => array(
+				'shop_name'       => sanitize_text_field( (string) ( $in['shop_name'] ?? '' ) ),
+				'home_state'      => $home,
+				'shop_city'       => sanitize_text_field( (string) ( $in['shop_city'] ?? '' ) ),
+				'shop_zip'        => $zip,
+				'own_license'     => 15 === strlen( $lic ) ? License::format( $lic ) : $lic_raw,
+				'documents_email' => $email,
+			),
+			'warnings' => $warn,
+		);
+	}
+
 	public static function save(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'ffl-sot-checkout' ) );
@@ -459,11 +522,34 @@ final class SettingsPage {
 					$up[ $k ] = self::clean( $def[0], $in[ $k ] ?? null, $def[3] ?? array() );
 				}
 			}
-			$lic               = License::normalize( (string) $up['own_license'] );
-			$up['own_license'] = 15 === strlen( $lic ) ? License::format( $lic ) : (string) $up['own_license'];
-			$up['home_state']  = strtoupper( (string) $up['home_state'] );
+			$v    = self::validate_shop( array_intersect_key( $in, array_flip( array( 'shop_name', 'home_state', 'shop_city', 'shop_zip', 'own_license', 'documents_email' ) ) ) + array_fill_keys( array( 'shop_name', 'home_state', 'shop_city', 'shop_zip', 'own_license', 'documents_email' ), '' ) );
+			$up   = array_merge( $up, $v['values'] );
+			$warn = $v['warnings'];
+			foreach ( array( 'fee_pickup', 'fee_handgun', 'fee_long_gun', 'fee_nfa' ) as $k ) {
+				$raw = trim( (string) ( $in[ $k ] ?? '' ) );
+				if ( '' !== $raw && ( ! is_numeric( $raw ) || (float) $raw < 0 ) ) {
+					/* translators: %s: the value typed. */
+					$warn[] = sprintf( __( 'A fee of "%s" is not a positive amount and was saved as 0.', 'ffl-sot-checkout' ), $raw );
+				}
+			}
 			if ( 'yes' === $up['pickup_enabled'] && '' === $up['home_state'] ) {
-				self::notice( 'warning', __( 'Saved. Pickup stays off until you set your home state.', 'ffl-sot-checkout' ) );
+				$warn[] = __( 'Pickup stays off until you set your home state.', 'ffl-sot-checkout' );
+			}
+			if ( '' === trim( (string) $up['eligibility_text'] ) ) {
+				$up['eligibility_text'] = Settings::defaults()['eligibility_text'];
+				$warn[]                 = __( 'The eligibility statement cannot be empty, so the default text was restored.', 'ffl-sot-checkout' );
+			}
+			if ( '' === trim( (string) $up['nfa_ack_text'] ) ) {
+				$up['nfa_ack_text'] = Settings::defaults()['nfa_ack_text'];
+				$warn[]             = __( 'The NFA acknowledgement cannot be empty, so the default text was restored.', 'ffl-sot-checkout' );
+			}
+			foreach ( array( 'pickup_label', 'dealer_label', 'fee_line_label' ) as $k ) {
+				if ( '' === trim( (string) $up[ $k ] ) ) {
+					$up[ $k ] = Settings::defaults()[ $k ];
+				}
+			}
+			if ( $warn ) {
+				self::notice( 'warning', __( 'Settings saved, with notes:', 'ffl-sot-checkout' ), $warn );
 			} else {
 				self::notice( 'success', __( 'Settings saved.', 'ffl-sot-checkout' ) );
 			}

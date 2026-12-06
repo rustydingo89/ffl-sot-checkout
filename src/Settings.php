@@ -36,6 +36,8 @@ final class Settings {
 			'fee_long_gun'               => '0',
 			'fee_nfa'                    => '0',
 			'fee_mode'                   => 'highest_once',
+			'fee_display'                => 'shipping',
+			'fee_line_label'             => __( 'FFL transfer fee', 'ffl-sot-checkout' ),
 			'pickup_label'               => __( 'In-store pickup (transfer at our shop)', 'ffl-sot-checkout' ),
 			'dealer_label'               => __( 'Ship to my FFL / SOT dealer', 'ffl-sot-checkout' ),
 			// Copy.

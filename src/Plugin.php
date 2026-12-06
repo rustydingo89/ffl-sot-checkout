@@ -33,8 +33,10 @@ final class Plugin {
 		Restrictions\Service::init();
 		Dealers\Rest::init();
 		Orders\AdminBox::init();
+		Orders\ListColumn::init();
 		Orders\Customer::init();
 		Admin\SettingsPage::init();
+		Admin\SetupWizard::init();
 		add_action( 'admin_init', array( $this, 'privacy_policy' ) );
 		Grok\FlagSuggestions::init();
 		Grok\Explain::init();
