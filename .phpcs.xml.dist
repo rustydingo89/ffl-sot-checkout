@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<ruleset name="FFL/SOT Checkout">
+	<description>WordPress Coding Standards for FFL/SOT Checkout.</description>
+
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/tests/*</exclude-pattern>
+	<exclude-pattern>/demo/*</exclude-pattern>
+	<exclude-pattern>*.js</exclude-pattern>
+	<exclude-pattern>*.css</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.5"/>
+	<config name="testVersion" value="8.1-"/>
+
+	<config name="ignore_warnings_on_exit" value="1"/>
+
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="manage_woocommerce"/>
+				<element value="edit_shop_orders"/>
+				<element value="manage_product_terms"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress-Extra">
+		<!-- PSR-4 style class files under src/ (FflSotCheckout\...). -->
+		<exclude name="WordPress.Files.FileName"/>
+		<!-- Short array syntax is not used; long arrays are kept for WPCS. -->
+		<!-- One-line docblocks are fine for small private helpers. -->
+		<exclude name="Squiz.Commenting.FunctionComment.Missing"/>
+		<exclude name="Squiz.Commenting.FunctionComment.MissingParamTag"/>
+		<exclude name="Squiz.Commenting.VariableComment.Missing"/>
+		<exclude name="Generic.Commenting.DocComment.MissingShort"/>
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+		<!-- $class is the domain term for a product compliance class. -->
+		<exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="ffl-sot-checkout"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="ffl_sot"/>
+				<element value="FFL_SOT"/>
+				<element value="FflSotCheckout"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

@@ -1,0 +1,15 @@
+/vendor/
+/node_modules/
+composer.lock
+.phpunit.cache/
+.phpunit.result.cache
+*.log
+.DS_Store
+# Never commit real data or keys.
+*.env
+/data/
+*-ffl-list.csv
+!tests/fixtures/0000-ffl-list.demo.csv
+*Gaz_zcta*
+__pycache__/
+*.pyc

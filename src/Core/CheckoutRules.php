@@ -1,0 +1,101 @@
+<?php
+/**
+ * Server-side checkout validation for FFL / NFA carts.
+ *
+ * This is the source of truth. The block-checkout field schema and the
+ * Store API cart flags only drive the UI; every order is re-validated here.
+ *
+ * @package FflSotCheckout
+ */
+
+namespace FflSotCheckout\Core;
+
+defined( 'ABSPATH' ) || defined( 'FFL_SOT_TESTING' ) || exit;
+
+/**
+ * Pure validator.
+ */
+final class CheckoutRules {
+
+	public const PICKUP = 'pickup';
+	public const DEALER = 'dealer';
+
+	/**
+	 * @param array{has_ffl:bool,has_nfa:bool,classes:string[]} $cart        Cart summary.
+	 * @param array<string,mixed>                               $fields      residence_state, eligibility, nfa_ack, dealer_name, dealer_license, dealer_city.
+	 * @param string                                            $fulfillment pickup | dealer | '' (no transfer rate chosen).
+	 * @param array                                             $pickup_opts See PickupPolicy::evaluate().
+	 * @param string                                            $home_state  Dealer home state.
+	 * @return array<string,string> error code => message (untranslated English).
+	 */
+	public static function validate( array $cart, array $fields, string $fulfillment, array $pickup_opts, string $home_state ): array {
+		$errors = array();
+		if ( empty( $cart['has_ffl'] ) ) {
+			return $errors;
+		}
+		$res = strtoupper( trim( (string) ( $fields['residence_state'] ?? '' ) ) );
+		if ( ! preg_match( '/^[A-Z]{2}$/', $res ) ) {
+			$errors['residence'] = 'Select your state of residence.';
+		}
+		if ( empty( $fields['eligibility'] ) ) {
+			$errors['eligibility'] = 'Confirm the age and eligibility statement.';
+		}
+		if ( ! empty( $cart['has_nfa'] ) && empty( $fields['nfa_ack'] ) ) {
+			$errors['nfa_ack'] = 'Confirm that you understand the NFA transfer requirements.';
+		}
+		if ( self::PICKUP !== $fulfillment && self::DEALER !== $fulfillment ) {
+			$errors['fulfillment'] = 'Choose in-store pickup or shipping to your dealer for the FFL items in your cart.';
+			return $errors;
+		}
+		if ( self::DEALER === $fulfillment ) {
+			$name = trim( (string) ( $fields['dealer_name'] ?? '' ) );
+			$lic  = (string) ( $fields['dealer_license'] ?? '' );
+			$city = trim( (string) ( $fields['dealer_city'] ?? '' ) );
+			if ( '' === $name || '' === $city ) {
+				$errors['dealer'] = 'Choose your receiving dealer, or enter their name, FFL number and city/state.';
+			} elseif ( ! License::is_plausible( $lic ) ) {
+				$errors['dealer_license'] = 'Enter the dealer\'s full FFL number (for example 1-23-456-01-2A-12345).';
+			}
+		}
+		if ( self::PICKUP === $fulfillment && ! isset( $errors['residence'] ) ) {
+			$p = PickupPolicy::evaluate( $home_state, $res, (array) ( $cart['classes'] ?? array() ), $pickup_opts );
+			if ( ! $p['allowed'] ) {
+				$errors['pickup'] = self::pickup_message( $p['code'] );
+			}
+		}
+		return $errors;
+	}
+
+	public static function pickup_message( string $code ): string {
+		switch ( $code ) {
+			case PickupPolicy::NONRESIDENT:
+				return 'In-store pickup of these items is only available to residents of our state. Choose shipping to a licensed dealer in your state instead.';
+			case PickupPolicy::PICKUP_DISABLED:
+			case PickupPolicy::NO_HOME_STATE:
+				return 'In-store pickup is not available for these items. Choose shipping to your dealer.';
+			case PickupPolicy::NO_RESIDENCE:
+				return 'Select your state of residence.';
+			default:
+				return '';
+		}
+	}
+
+	/**
+	 * Destination state for restriction checks.
+	 *
+	 * Door shipments use the shipping address; dealer shipments use the dealer's
+	 * state; pickup uses the shop's state.
+	 */
+	public static function destination_state( string $fulfillment, string $shipping_state, string $dealer_city_state, string $home_state ): string {
+		if ( self::DEALER === $fulfillment ) {
+			if ( preg_match( '/,\s*([A-Za-z]{2})\b\s*(\d{5})?\s*$/', trim( $dealer_city_state ), $m ) ) {
+				return strtoupper( $m[1] );
+			}
+			return strtoupper( $shipping_state );
+		}
+		if ( self::PICKUP === $fulfillment ) {
+			return strtoupper( $home_state );
+		}
+		return strtoupper( $shipping_state );
+	}
+}
