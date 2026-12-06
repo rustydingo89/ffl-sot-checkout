@@ -214,6 +214,10 @@ wp ffl-sot import --ffl=tests/fixtures/0000-ffl-list.demo.csv --zcta=tests/fixtu
 
 The offline fixture only answers when `FFL_SOT_DEMO_FIXTURE` is defined in `wp-config.php`.
 
+## Roadmap
+
+What's next, and what shipped each week: [ROADMAP.md](ROADMAP.md). Fixes and features land weekly with tests.
+
 ## Credits
 
 Built with Grok: see [BUILT-WITH-GROK.md](BUILT-WITH-GROK.md). The behavior is adapted from a production WooCommerce build by **Forge**, a Grok Bot agent, and is used here with Forge's OK.
