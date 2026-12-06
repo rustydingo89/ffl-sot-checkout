@@ -4,7 +4,7 @@ Tags: woocommerce, ffl, firearms, checkout, nfa
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,15 @@ An "Verify with ATF FFL eZ Check" button on the order screen is a link to ATF's 
 
 == Changelog ==
 
+= 0.2.0 =
+* Setup wizard and setup checklist.
+* Optional separate FFL transfer fee line.
+* Orders list Transfer column and filter; transfer summary in the new-order email.
+* License expiry warnings and remembered FFL copies on file.
+* Import your own short dealer CSV.
+* Products list column and bulk edit for the FFL / NFA class.
+* Fixes: dealer import hang on blank or invalid rows, duplicate classic checkout errors, and more.
+
 = 0.1.1 =
 * WordPress.org submission prep: readme.txt headers and External services disclosure, author set to Rusty Dingo Arms, and coding-standard cleanups.
 
@@ -99,6 +108,9 @@ An "Verify with ATF FFL eZ Check" button on the order screen is a link to ATF's 
 * First release: product flags, transfer shipping, dealer finder, pickup and restriction rules, HPOS order box, optional Grok tools (off by default), and server-side checkout validation.
 
 == Upgrade Notice ==
+
+= 0.2.0 =
+Fixes a dealer import hang on blank or invalid rows. Adds a setup wizard, an optional transfer fee line, an orders-list transfer column and license expiry warnings.
 
 = 0.1.1 =
 Documentation and WordPress.org readiness. Optional Grok tools and ATF/Census imports stay off until you enable or run them.
