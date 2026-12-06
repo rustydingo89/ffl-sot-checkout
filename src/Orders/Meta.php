@@ -89,4 +89,54 @@ final class Meta {
 		$d = $order->get_meta( self::DEALER );
 		return is_array( $d ) ? $d : null;
 	}
+
+	/* ----- Dealer FFL copies on file ----- */
+
+	public const ON_FILE_OPTION = 'ffl_sot_ffl_on_file';
+
+	/** Library key: the full normalized license number (a renewed license needs a new copy). */
+	public static function on_file_key( string $license ): string {
+		return License::normalize( $license );
+	}
+
+	/** @return array<string,array{order:int,time:int}> */
+	public static function on_file_all(): array {
+		$v = get_option( self::ON_FILE_OPTION, array() );
+		return is_array( $v ) ? $v : array();
+	}
+
+	/** On-file record for a license, or null (an expired license never counts). */
+	public static function on_file( string $license ): ?array {
+		$k = self::on_file_key( $license );
+		if ( 15 !== strlen( $k ) ) {
+			return null;
+		}
+		$all = self::on_file_all();
+		if ( ! isset( $all[ $k ] ) ) {
+			return null;
+		}
+		$exp = License::expiry( $k );
+		if ( $exp && $exp['expired'] ) {
+			return null;
+		}
+		return $all[ $k ];
+	}
+
+	/** Remember (or forget) that the shop holds a copy of this dealer's FFL. */
+	public static function set_on_file( string $license, int $order_id, bool $on ): void {
+		$k = self::on_file_key( $license );
+		if ( 15 !== strlen( $k ) ) {
+			return;
+		}
+		$all = self::on_file_all();
+		if ( $on ) {
+			$all[ $k ] = array(
+				'order' => $order_id,
+				'time'  => time(),
+			);
+		} elseif ( isset( $all[ $k ] ) && (int) $all[ $k ]['order'] === $order_id ) {
+			unset( $all[ $k ] );
+		}
+		update_option( self::ON_FILE_OPTION, $all, false );
+	}
 }

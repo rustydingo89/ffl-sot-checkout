@@ -52,11 +52,11 @@ final class Customer {
 			/* translators: %s: dealer name. */
 			$out[] = $name ? sprintf( __( 'Your firearm items will ship to %s, your receiving dealer. You will complete the transfer paperwork and any background check with them.', 'ffl-sot-checkout' ), $name ) : __( 'Your firearm items will ship to your receiving dealer. You will complete the transfer paperwork and any background check with them.', 'ffl-sot-checkout' );
 			if ( $email ) {
-				$out[] = $nfa
-					/* translators: %s: email address. */
-					? sprintf( __( 'Please ask your dealer to email a copy of their FFL and proof of SOT status to %s. We ship once both are on file.', 'ffl-sot-checkout' ), $email )
-					/* translators: %s: email address. */
-					: sprintf( __( 'Please ask your dealer to email a copy of their FFL to %s. We ship once it is on file.', 'ffl-sot-checkout' ), $email );
+				/* translators: %s: email address. */
+				$nfa_text = __( 'Please ask your dealer to email a copy of their FFL and proof of SOT status to %s. We ship once both are on file.', 'ffl-sot-checkout' );
+				/* translators: %s: email address. */
+				$ffl_text = __( 'Please ask your dealer to email a copy of their FFL to %s. We ship once it is on file.', 'ffl-sot-checkout' );
+				$out[]    = sprintf( $nfa ? $nfa_text : $ffl_text, $email );
 			} else {
 				$out[] = __( 'We will contact your dealer for a copy of their license before shipping.', 'ffl-sot-checkout' );
 			}
@@ -108,7 +108,11 @@ final class Customer {
 	}
 
 	public static function email( $order, $sent_to_admin, $plain_text, $email = null ): void {
-		if ( $sent_to_admin || ! $order instanceof \WC_Order ) {
+		if ( ! $order instanceof \WC_Order ) {
+			return;
+		}
+		if ( $sent_to_admin ) {
+			self::admin_email( $order, (bool) $plain_text, $email );
 			return;
 		}
 		$id = is_object( $email ) && isset( $email->id ) ? (string) $email->id : '';
@@ -127,6 +131,68 @@ final class Customer {
 		foreach ( $lines as $l ) {
 			echo '<p>' . esc_html( $l ) . '</p>';
 		}
+	}
+
+	/**
+	 * Staff summary lines for an order (new-order email to the shop).
+	 *
+	 * @return string[]
+	 */
+	public static function staff_lines( \WC_Order $order ): array {
+		if ( ! Meta::is_transfer( $order ) ) {
+			return array();
+		}
+		$nfa   = 'yes' === $order->get_meta( Meta::HAS_NFA );
+		$f     = (string) $order->get_meta( Meta::FULFILLMENT );
+		$res   = (string) $order->get_meta( Meta::RESIDENCE );
+		$out   = array();
+		$out[] = ( 'pickup' === $f ? __( 'Fulfillment: in-store pickup / transfer', 'ffl-sot-checkout' ) : __( 'Fulfillment: ship to receiving dealer', 'ffl-sot-checkout' ) ) . ( $nfa ? ' · ' . __( 'NFA item', 'ffl-sot-checkout' ) : '' );
+		$names = \FflSotCheckout\Settings::states();
+		/* translators: %s: state name. */
+		$out[] = sprintf( __( 'State of residence: %s', 'ffl-sot-checkout' ), '' !== $res ? ( $names[ $res ] ?? $res ) : '—' );
+		$d     = Meta::dealer( $order );
+		if ( 'dealer' === $f && $d ) {
+			$t = $d['typed'];
+			/* translators: 1: dealer name, 2: license, 3: city. */
+			$out[] = sprintf( __( 'Receiving dealer: %1$s, FFL %2$s, %3$s', 'ffl-sot-checkout' ), $t['name'], $t['license'], $t['city'] );
+			$out[] = ! empty( $d['matched'] ) ? __( 'Matched on the imported ATF list.', 'ffl-sot-checkout' ) : __( 'Not matched on the imported ATF list: verify the license before shipping.', 'ffl-sot-checkout' );
+			$exp   = \FflSotCheckout\Core\License::expiry( (string) $t['license'] );
+			if ( $exp && $exp['expired'] ) {
+				$out[] = __( 'The license number shows an expired license.', 'ffl-sot-checkout' );
+			}
+			$out[] = Meta::on_file( (string) $t['license'] ) ? __( 'You already have this dealer\'s FFL copy on file.', 'ffl-sot-checkout' ) : __( 'FFL copy needed before shipping.', 'ffl-sot-checkout' );
+			if ( $nfa ) {
+				$out[] = __( 'SOT status is not on the ATF list: confirm it with the dealer.', 'ffl-sot-checkout' );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Transfer summary in the shop's new-order email.
+	 *
+	 * @param \WC_Order $order      Order.
+	 * @param bool      $plain_text Plain-text email.
+	 * @param mixed     $email      WC_Email.
+	 */
+	private static function admin_email( \WC_Order $order, bool $plain_text, $email ): void {
+		$id = is_object( $email ) && isset( $email->id ) ? (string) $email->id : '';
+		if ( $id && 'new_order' !== $id ) {
+			return;
+		}
+		$lines = self::staff_lines( $order );
+		if ( ! $lines ) {
+			return;
+		}
+		if ( $plain_text ) {
+			echo "\n" . esc_html( strtoupper( __( 'FFL / SOT transfer', 'ffl-sot-checkout' ) ) ) . "\n\n" . esc_html( implode( "\n", $lines ) ) . "\n\n";
+			return;
+		}
+		echo '<h2>' . esc_html__( 'FFL / SOT transfer', 'ffl-sot-checkout' ) . '</h2><ul>';
+		foreach ( $lines as $l ) {
+			echo '<li>' . esc_html( $l ) . '</li>';
+		}
+		echo '</ul>';
 	}
 
 	public static function endpoint(): void {

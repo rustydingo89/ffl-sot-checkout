@@ -55,4 +55,45 @@ final class License {
 		$k = self::normalize( $s );
 		return strlen( $k ) === 15 ? substr( $k, 6, 2 ) : '';
 	}
+
+	/** Expiration month letters: A–M, skipping I (A = January … M = December). */
+	private const MONTHS = 'ABCDEFGHJKLM';
+
+	/**
+	 * Decode the expiration code (characters 9–10) of a full license number.
+	 *
+	 * The digit is the last digit of the expiration year and the letter is the
+	 * month. A license expires on the first day of that month. Licenses run for
+	 * three years, so the year is resolved inside the window
+	 * [current year - 6, current year + 3].
+	 *
+	 * @param string   $s   License number in any format.
+	 * @param int|null $now Unix time used as "today" (tests).
+	 * @return array{year:int,month:int,expired:bool,days_left:int}|null Null when the number or code is not decodable.
+	 */
+	public static function expiry( string $s, ?int $now = null ): ?array {
+		$k = self::normalize( $s );
+		if ( 15 !== strlen( $k ) || ! preg_match( '/^\d{8}(\d)([A-Z])\d{5}$/', $k, $m ) ) {
+			return null;
+		}
+		$month = strpos( self::MONTHS, $m[2] );
+		if ( false === $month ) {
+			return null;
+		}
+		$now   = $now ?? time();
+		$cur   = (int) gmdate( 'Y', $now );
+		$digit = (int) $m[1];
+		$year  = $cur - 6;
+		while ( $year % 10 !== $digit ) {
+			++$year;
+		}
+		++$month;
+		$expires = gmmktime( 0, 0, 0, $month, 1, $year );
+		return array(
+			'year'      => $year,
+			'month'     => $month,
+			'expired'   => $now >= $expires,
+			'days_left' => (int) floor( ( $expires - $now ) / 86400 ),
+		);
+	}
 }

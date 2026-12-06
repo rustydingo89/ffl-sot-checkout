@@ -200,6 +200,12 @@ final class Validator {
 			$order->update_status( 'failed', __( 'FFL/SOT Checkout: order failed the server-side transfer check.', 'ffl-sot-checkout' ) );
 			throw new RouteException( 'ffl_sot_checkout_invalid', esc_html( implode( ' ', array_values( CheckoutRules::dedupe( $r['errors'] ) ) ) ), 400 );
 		}
+		// The NFA box is hidden for carts without NFA items, but WooCommerce
+		// still saves it as unchecked and prints "...: No" in the emails.
+		if ( $summary['has_ffl'] && empty( $summary['has_nfa'] ) && '' !== (string) $order->get_meta( '_wc_other/' . Fields::NFA_ACK ) ) {
+			$order->delete_meta_data( '_wc_other/' . Fields::NFA_ACK );
+			$order->save();
+		}
 	}
 
 	/**
