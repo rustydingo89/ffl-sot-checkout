@@ -24,3 +24,25 @@
 .ffl-sot-rules td:nth-child(5) textarea { min-height: 64px; }
 .ffl-sot-rules td:nth-child(2) select { width: 100%; }
 .ffl-sot-rules .ffl-sot-small { display: inline-block; margin-top: 4px; }
+/* Product and order list columns. */
+.wp-list-table .column-ffl_sot { width: 11em; }
+.wp-list-table .column-ffl_sot .ffl-sot-class { display: block; font-size: 12px; color: #50575e; }
+.ffl-sot-bulk select { max-width: 100%; }
+/* Setup wizard and checklist. */
+.ffl-sot-steps { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 12px 0; padding: 0; list-style: none; counter-reset: step; }
+.ffl-sot-steps li { counter-increment: step; color: #646970; }
+.ffl-sot-steps li::before { content: counter(step); display: inline-block; width: 22px; height: 22px; line-height: 22px; margin-right: 6px; text-align: center; border-radius: 50%; background: #dcdcde; color: #1d2327; font-weight: 600; }
+.ffl-sot-steps li.is-current { color: #1d2327; font-weight: 600; }
+.ffl-sot-steps li.is-current::before { background: #2271b1; color: #fff; }
+.ffl-sot-steps li.is-done::before { content: "✓"; background: #2e7d32; color: #fff; }
+.ffl-sot-checklist { margin: 8px 0 12px; }
+.ffl-sot-checklist li { margin: 6px 0; padding-left: 4px; }
+.ffl-sot-checklist__icon { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; font-weight: 700; font-size: 12px; margin-right: 4px; }
+.ffl-sot-checklist .is-ok .ffl-sot-checklist__icon { background: #e6f4ea; color: #2e7d32; }
+.ffl-sot-checklist .is-todo .ffl-sot-checklist__icon { background: #f0f0f1; color: #1d2327; border: 1px solid #8c8f94; }
+.ffl-sot-checklist .is-warn .ffl-sot-checklist__icon { background: #fcf0e3; color: #8a5300; }
+.ffl-sot-checklist .is-info .ffl-sot-checklist__icon { background: #e8eef7; color: #1d3b63; }
+.ffl-sot-cat-table { max-width: 900px; }
+.ffl-sot-cat-table select.is-suggested { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.ffl-sot-sample { background: #f6f7f7; padding: 6px 8px; font-size: 12px; max-width: 640px; overflow-x: auto; }
+.ffl-sot-warn { color: #8a5300; }

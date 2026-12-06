@@ -191,7 +191,7 @@ final class FlagSuggestions {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		$labels = ProductClass::labels();
+		$labels = array_slice( \FflSotCheckout\Products::class_options(), 1, null, true );
 		echo '<div class="wrap ffl-sot-admin"><h1>' . esc_html__( 'FFL flag suggestions', 'ffl-sot-checkout' ) . ' <span class="ffl-sot-grok-tag">Grok</span></h1>';
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		$msg = isset( $_GET['msg'] ) ? sanitize_key( wp_unslash( $_GET['msg'] ) ) : '';

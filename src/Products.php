@@ -43,6 +43,10 @@ final class Products {
 		add_action( 'created_product_cat', array( __CLASS__, 'term_save' ) );
 		add_action( 'edited_product_cat', array( __CLASS__, 'term_save' ) );
 		add_filter( 'manage_edit-product_columns', array( __CLASS__, 'column' ), 20 );
+		add_action( 'woocommerce_product_bulk_edit_end', array( __CLASS__, 'bulk_edit_field' ) );
+		add_action( 'woocommerce_product_bulk_edit_save', array( __CLASS__, 'bulk_edit_save' ) );
+		add_filter( 'manage_edit-product_cat_columns', array( __CLASS__, 'term_column' ) );
+		add_filter( 'manage_product_cat_custom_column', array( __CLASS__, 'term_column_value' ), 10, 3 );
 		add_action( 'manage_product_posts_custom_column', array( __CLASS__, 'column_value' ), 10, 2 );
 		add_action( 'woocommerce_before_shop_loop_item_title', array( __CLASS__, 'loop_badge' ), 9 );
 		add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'single_notice' ), 25 );
@@ -52,9 +56,30 @@ final class Products {
 	public static function class_options(): array {
 		$out = array( '' => __( '— Not set (use category) —', 'ffl-sot-checkout' ) );
 		foreach ( ProductClass::labels() as $k => $label ) {
-			$out[ $k ] = $label;
+			$out[ $k ] = self::class_label( $k, $label );
 		}
 		return $out;
+	}
+
+	/** Translated label for a class key (the pure core keeps English labels). */
+	public static function class_label( string $k, string $fallback = '' ): string {
+		$t = array(
+			ProductClass::HANDGUN       => __( 'Handgun', 'ffl-sot-checkout' ),
+			ProductClass::LONG_GUN      => __( 'Long gun (rifle or shotgun)', 'ffl-sot-checkout' ),
+			ProductClass::OTHER_FIREARM => __( 'Other firearm (GCA "firearm", not a handgun or long gun)', 'ffl-sot-checkout' ),
+			ProductClass::RECEIVER      => __( 'Frame or receiver', 'ffl-sot-checkout' ),
+			ProductClass::SUPPRESSOR    => __( 'Suppressor (NFA)', 'ffl-sot-checkout' ),
+			ProductClass::SBR           => __( 'Short-barreled rifle (NFA)', 'ffl-sot-checkout' ),
+			ProductClass::SBS           => __( 'Short-barreled shotgun (NFA)', 'ffl-sot-checkout' ),
+			ProductClass::AOW           => __( 'Any other weapon (NFA)', 'ffl-sot-checkout' ),
+			ProductClass::MACHINE_GUN   => __( 'Machine gun (NFA)', 'ffl-sot-checkout' ),
+			ProductClass::DD            => __( 'Destructive device (NFA)', 'ffl-sot-checkout' ),
+			ProductClass::NFA_OTHER     => __( 'Other / unspecified NFA item', 'ffl-sot-checkout' ),
+			ProductClass::MAGAZINE      => __( 'Magazine', 'ffl-sot-checkout' ),
+			ProductClass::AMMO          => __( 'Ammunition', 'ffl-sot-checkout' ),
+			ProductClass::ACCESSORY     => __( 'Accessory / non-regulated', 'ffl-sot-checkout' ),
+		);
+		return $t[ $k ] ?? ( '' !== $fallback ? $fallback : $k );
 	}
 
 	/**
@@ -208,7 +233,7 @@ final class Products {
 		);
 		if ( $p && $p->get_id() ) {
 			$i = self::info( $p );
-			echo '<p class="form-field"><label>' . esc_html__( 'Effective class', 'ffl-sot-checkout' ) . '</label><strong>' . esc_html( $i['class'] ? ProductClass::labels()[ $i['class'] ] : __( 'Not regulated', 'ffl-sot-checkout' ) ) . '</strong></p>';
+			echo '<p class="form-field"><label>' . esc_html__( 'Effective class', 'ffl-sot-checkout' ) . '</label><strong>' . esc_html( $i['class'] ? self::class_label( $i['class'] ) : __( 'Not regulated', 'ffl-sot-checkout' ) ) . '</strong></p>';
 		}
 		echo '</div></div>';
 	}
@@ -268,8 +293,17 @@ final class Products {
 	/* ----- List column + storefront ----- */
 
 	public static function column( array $cols ): array {
-		$cols['ffl_sot'] = __( 'FFL/NFA', 'ffl-sot-checkout' );
-		return $cols;
+		$out = array();
+		foreach ( $cols as $k => $v ) {
+			$out[ $k ] = $v;
+			if ( 'price' === $k ) {
+				$out['ffl_sot'] = __( 'FFL / NFA', 'ffl-sot-checkout' );
+			}
+		}
+		if ( ! isset( $out['ffl_sot'] ) ) {
+			$out['ffl_sot'] = __( 'FFL / NFA', 'ffl-sot-checkout' );
+		}
+		return $out;
 	}
 
 	public static function column_value( string $col, int $post_id ): void {
@@ -278,11 +312,64 @@ final class Products {
 		}
 		$i = self::info( $post_id );
 		if ( $i['nfa'] ) {
-			echo '<mark class="ffl-sot-pill ffl-sot-pill--nfa">NFA</mark> ';
+			echo '<mark class="ffl-sot-pill ffl-sot-pill--nfa">' . esc_html__( 'NFA', 'ffl-sot-checkout' ) . '</mark> ';
 		} elseif ( $i['ffl'] ) {
-			echo '<mark class="ffl-sot-pill ffl-sot-pill--ffl">FFL</mark> ';
+			echo '<mark class="ffl-sot-pill ffl-sot-pill--ffl">' . esc_html__( 'FFL', 'ffl-sot-checkout' ) . '</mark> ';
 		}
-		echo esc_html( $i['class'] ? $i['class'] : '—' );
+		$labels = self::class_options();
+		echo '<span class="ffl-sot-class">' . esc_html( '' !== $i['class'] ? ( $labels[ $i['class'] ] ?? $i['class'] ) : '—' ) . '</span>';
+	}
+
+	/** Bulk edit: set or clear the compliance class on many products at once. */
+	public static function bulk_edit_field(): void {
+		echo '<label class="ffl-sot-bulk alignleft"><span class="title">' . esc_html__( 'FFL / NFA class', 'ffl-sot-checkout' ) . '</span><span class="input-text-wrap"><select name="ffl_sot_bulk_class">';
+		echo '<option value="">' . esc_html__( '— No change —', 'ffl-sot-checkout' ) . '</option>';
+		echo '<option value="__clear">' . esc_html__( '— Clear (use category) —', 'ffl-sot-checkout' ) . '</option>';
+		foreach ( ProductClass::labels() as $k => $label ) {
+			echo '<option value="' . esc_attr( $k ) . '">' . esc_html( self::class_options()[ $k ] ?? $label ) . '</option>';
+		}
+		echo '</select></span></label>';
+	}
+
+	/**
+	 * @param \WC_Product $p Product being bulk-saved.
+	 */
+	public static function bulk_edit_save( $p ): void {
+		// WooCommerce verifies the bulk-edit nonce before this hook runs.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+		$v = isset( $_REQUEST['ffl_sot_bulk_class'] ) ? sanitize_key( wp_unslash( $_REQUEST['ffl_sot_bulk_class'] ) ) : '';
+		if ( '' === $v || ! $p instanceof \WC_Product || ! current_user_can( 'edit_post', $p->get_id() ) ) {
+			return;
+		}
+		if ( '__clear' === $v ) {
+			$p->update_meta_data( self::META_CLASS, '' );
+			$p->update_meta_data( self::META_FFL, 'no' );
+			$p->update_meta_data( self::META_NFA, 'no' );
+			$p->save();
+			unset( self::$cache[ $p->get_id() ] );
+			return;
+		}
+		if ( ProductClass::is_valid( $v ) ) {
+			self::apply_flags( $p, $v, false, false );
+		}
+	}
+
+	public static function term_column( array $cols ): array {
+		$cols['ffl_sot'] = __( 'FFL / NFA class', 'ffl-sot-checkout' );
+		return $cols;
+	}
+
+	/**
+	 * @param string $out     Column output.
+	 * @param string $col     Column.
+	 * @param int    $term_id Term id.
+	 */
+	public static function term_column_value( $out, $col, $term_id ) {
+		if ( 'ffl_sot' !== $col ) {
+			return $out;
+		}
+		$c = (string) get_term_meta( (int) $term_id, self::TERM_CLASS, true );
+		return '' !== $c && ProductClass::is_valid( $c ) ? esc_html( self::class_options()[ $c ] ?? $c ) : '—';
 	}
 
 	public static function loop_badge(): void {
