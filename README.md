@@ -175,11 +175,7 @@ vendor/bin/phpunit       # 88 tests: restriction matrix, fees, pickup, checkout 
 vendor/bin/phpcs         # WordPress Coding Standards
 ```
 
-CI is defined in `ci/github-actions.yml`. It runs `php -l` on PHP 8.1–8.4, PHPUnit, PHPCS and a JS syntax check. To turn it on, copy it to `.github/workflows/ci.yml` and push with a token that has the `workflow` scope:
-
-```bash
-mkdir -p .github/workflows && git mv ci/github-actions.yml .github/workflows/ci.yml
-```
+Continuous integration lives in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs `php -l` on PHP 8.1–8.4, PHPUnit, PHPCS and a JS syntax check.
 
 To reproduce the demo **on a throwaway local site only** (it refuses to run unless `WP_ENVIRONMENT_TYPE` is `local`):
 

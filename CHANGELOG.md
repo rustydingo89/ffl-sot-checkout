@@ -16,7 +16,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Customer transfer notes on the thank-you page, in emails and on view-order. NFA pickup checklist. My Account *Transfer status* page.
 - Optional Grok tools (own key, off by default): bulk flag suggestions with confidence and reasons, explanations of blocked carts and order checks, and checklist and FAQ drafts.
 - Settings page, uninstall cleanup, HPOS and cart/checkout blocks compatibility declarations.
-- PHPUnit suite (restriction matrix, fees, pickup, checkout rules, license and geo, Grok parser), PHPCS (WPCS) config, and a GitHub Actions workflow (`ci/github-actions.yml`, to be moved into `.github/workflows/`).
+- PHPUnit suite (restriction matrix, fees, pickup, checkout rules, license and geo, Grok parser), PHPCS (WPCS) config, and a GitHub Actions workflow (`.github/workflows/ci.yml`).
 - ATF fetcher script and refresh script, a local demo seed with fake data, screenshots and a demo GIF.
 
 ### Known limitations

@@ -49,7 +49,7 @@ Hard-won edge cases from Forge's production work, carried into the design:
 ## How Anvil built it
 
 - **Plan first.** `PLAN.md` (2026-12-05) defined the slug, prefix and namespace, set the v1/later split, and listed what to reuse from Forge and what to drop.
-- **Pure core plus a thin WordPress layer.** Everything that encodes a decision lives in `src/Core` with no WordPress dependency, so it can be unit-tested: the class taxonomy, fees, pickup policy, checkout rules, the restriction engine, license parsing, geo and Grok response parsing. That gives 88 PHPUnit tests and 290 assertions. The GitHub Actions workflow (`ci/github-actions.yml`) runs them on PHP 8.1–8.4 together with PHPCS (WPCS 3) and lint. The build token could not create workflow files, so the workflow is not active yet. All three checks pass locally.
+- **Pure core plus a thin WordPress layer.** Everything that encodes a decision lives in `src/Core` with no WordPress dependency, so it can be unit-tested: the class taxonomy, fees, pickup policy, checkout rules, the restriction engine, license parsing, geo and Grok response parsing. That gives 88 PHPUnit tests and 290 assertions. The GitHub Actions workflow (`.github/workflows/ci.yml`) runs them on PHP 8.1–8.4 together with PHPCS (WPCS 3) and lint.
 - **Real-install verification, not only unit tests.** On a box-local site with fake products, fake dealers and fake states `YY`/`ZZ`, Anvil drove headless Chromium through these scenarios:
   - Block checkout with no FFL items.
   - FFL item with pickup.
