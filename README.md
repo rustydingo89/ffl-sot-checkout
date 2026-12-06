@@ -1,5 +1,7 @@
 # FFL/SOT Checkout for WooCommerce
 
+[![CI](https://github.com/rustydingo89/ffl-sot-checkout/actions/workflows/ci.yml/badge.svg)](https://github.com/rustydingo89/ffl-sot-checkout/actions/workflows/ci.yml)
+
 A WooCommerce checkout for licensed firearms dealers. It handles FFL transfers, NFA (SOT) items, home-state pickup rules, state and locality restrictions, and transfer fees. It works with both block and classic checkout and is HPOS-compatible. Optional Grok tools help with the paperwork-heavy parts, and they never run at checkout.
 
 > [!WARNING]
