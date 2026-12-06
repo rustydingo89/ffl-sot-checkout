@@ -343,7 +343,26 @@ final class SettingsPage {
 		} else {
 			echo '<p>' . esc_html__( 'No list imported. Until you import one, customers enter their dealer by hand.', 'ffl-sot-checkout' ) . '</p>';
 		}
-		echo '<p class="description">' . esc_html__( 'Download the monthly "complete list of FFLs" from ATF and the Census ZCTA gazetteer file (both public), then import them here or with WP-CLI: wp ffl-sot import --ffl=<file> --zcta=<file>. The bundled tools/fetch_atf_ffl.py can fetch the ATF list on a schedule. The current list is only replaced when the new one has at least the minimum number of rows.', 'ffl-sot-checkout' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Importing a dealer list is optional and off until you upload the public files yourself. The plugin does not contact ATF or the Census Bureau automatically. Download the monthly "complete list of FFLs" from ATF and the Census ZCTA gazetteer, then import them here or with WP-CLI: wp ffl-sot import --ffl=<file> --zcta=<file>. The current list is only replaced when the new one has at least the minimum number of rows. See the plugin readme for terms and privacy links.', 'ffl-sot-checkout' ) . '</p>';
+		echo '<p class="description">' . wp_kses(
+			sprintf(
+				/* translators: 1: ATF listings URL, 2: DOJ privacy URL, 3: DOJ terms URL, 4: Census gazetteer URL, 5: Census privacy URL, 6: Census policies URL. */
+				__( 'ATF listings: %1$s. DOJ privacy policy: %2$s. DOJ website policies: %3$s. Census gazetteer: %4$s. Census privacy policy: %5$s. Census website policies: %6$s.', 'ffl-sot-checkout' ),
+				'<a href="https://www.atf.gov/firearms/tools-and-services-firearms-industry/federal-firearms-listings" target="_blank" rel="noopener noreferrer">atf.gov</a>',
+				'<a href="https://www.justice.gov/doj/privacy-policy" target="_blank" rel="noopener noreferrer">justice.gov/doj/privacy-policy</a>',
+				'<a href="https://www.justice.gov/legalpolicies" target="_blank" rel="noopener noreferrer">justice.gov/legalpolicies</a>',
+				'<a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html" target="_blank" rel="noopener noreferrer">census.gov gazetteer</a>',
+				'<a href="https://www.census.gov/about/policies/privacy/privacy-policy.html" target="_blank" rel="noopener noreferrer">census.gov privacy</a>',
+				'<a href="https://www.census.gov/about/policies.html" target="_blank" rel="noopener noreferrer">census.gov policies</a>'
+			),
+			array(
+				'a' => array(
+					'href'   => array(),
+					'target' => array(),
+					'rel'    => array(),
+				),
+			)
+		) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" enctype="multipart/form-data" class="ffl-sot-card">';
 		wp_nonce_field( 'ffl_sot_import' );
 		echo '<input type="hidden" name="action" value="ffl_sot_import"><table class="form-table" role="presentation">';
@@ -384,7 +403,22 @@ final class SettingsPage {
 	private static function tab_grok(): void {
 		$has_key = '' !== Settings::api_key();
 		echo '<p>' . esc_html__( 'Optional tools that call the xAI Grok API with your own API key. Off by default. They only run when an admin clicks a button, never at checkout, and every result is a draft or suggestion you approve.', 'ffl-sot-checkout' ) . '</p>';
-		echo '<p class="ffl-sot-disclosure">' . esc_html( Client::disclosure() ) . ' ' . esc_html__( 'Requests ask xAI not to store responses (store: false); see xAI\'s data policy.', 'ffl-sot-checkout' ) . '</p>';
+		echo '<p class="ffl-sot-disclosure">' . esc_html( Client::disclosure() ) . ' ' . esc_html__( 'Requests ask xAI not to store responses (store: false).', 'ffl-sot-checkout' ) . '</p>';
+		echo '<p class="description">' . wp_kses(
+			sprintf(
+				/* translators: 1: terms URL, 2: privacy URL. */
+				__( 'xAI Terms of Service: %1$s. Privacy Policy: %2$s.', 'ffl-sot-checkout' ),
+				'<a href="https://x.ai/legal/terms-of-service" target="_blank" rel="noopener noreferrer">x.ai/legal/terms-of-service</a>',
+				'<a href="https://x.ai/legal/privacy-policy" target="_blank" rel="noopener noreferrer">x.ai/legal/privacy-policy</a>'
+			),
+			array(
+				'a' => array(
+					'href'   => array(),
+					'target' => array(),
+					'rel'    => array(),
+				),
+			)
+		) . '</p>';
 		self::form_open( 'grok' );
 		echo '<table class="form-table" role="presentation">';
 		self::field( 'grok_enabled', array( 'checkbox', __( 'Enable Grok tools', 'ffl-sot-checkout' ), '' ) );

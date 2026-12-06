@@ -12,7 +12,7 @@
 
 namespace FflSotCheckout\Core;
 
-defined( 'ABSPATH' ) || defined( 'FFL_SOT_TESTING' ) || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Evaluates a cart against a list of rules.

@@ -9,7 +9,7 @@
 
 namespace FflSotCheckout\Core;
 
-defined( 'ABSPATH' ) || defined( 'FFL_SOT_TESTING' ) || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Product classes used by checkout, shipping, residency and restrictions.

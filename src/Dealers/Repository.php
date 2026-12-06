@@ -29,17 +29,18 @@ final class Repository {
 
 	public static function dealers_table(): string {
 		global $wpdb;
-		return $wpdb->prefix . 'ffl_sot_dealers';
+		return esc_sql( $wpdb->prefix . 'ffl_sot_dealers' );
 	}
 
 	public static function zips_table(): string {
 		global $wpdb;
-		return $wpdb->prefix . 'ffl_sot_zips';
+		return esc_sql( $wpdb->prefix . 'ffl_sot_zips' );
 	}
 
 	public static function dealers_ddl( string $table ): string {
 		global $wpdb;
-		$c = $wpdb->get_charset_collate();
+		$table = esc_sql( $table );
+		$c     = $wpdb->get_charset_collate();
 		return "CREATE TABLE IF NOT EXISTS {$table} (
 			license_key varchar(15) NOT NULL,
 			lic_regn char(1) NOT NULL DEFAULT '',
@@ -66,7 +67,8 @@ final class Repository {
 
 	public static function zips_ddl( string $table ): string {
 		global $wpdb;
-		$c = $wpdb->get_charset_collate();
+		$table = esc_sql( $table );
+		$c     = $wpdb->get_charset_collate();
 		return "CREATE TABLE IF NOT EXISTS {$table} (
 			zip5 char(5) NOT NULL,
 			lat double NOT NULL,
@@ -78,8 +80,10 @@ final class Repository {
 	public static function install(): void {
 		global $wpdb;
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
-		$wpdb->query( self::dealers_ddl( self::dealers_table() ) );
-		$wpdb->query( self::zips_ddl( self::zips_table() ) );
+		$dealers_ddl = self::dealers_ddl( self::dealers_table() );
+		$zips_ddl    = self::zips_ddl( self::zips_table() );
+		$wpdb->query( $dealers_ddl ); // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- DDL uses esc_sql() table names.
+		$wpdb->query( $zips_ddl ); // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- DDL uses esc_sql() table names.
 		// phpcs:enable
 		update_option( self::VER_OPTION, self::DB_VERSION, false );
 	}
@@ -121,7 +125,7 @@ final class Repository {
 		if ( 5 !== strlen( $zip ) ) {
 			return null;
 		}
-		$t = self::zips_table();
+		$t = esc_sql( self::zips_table() );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT lat, lng FROM {$t} WHERE zip5 = %s", $zip ), ARRAY_A );
 		return $row ? array( (float) $row['lat'], (float) $row['lng'] ) : null;
@@ -165,7 +169,7 @@ final class Repository {
 			);
 		}
 		$b     = Geo::box( $pt[0], $pt[1], (float) $radius );
-		$t     = self::dealers_table();
+		$t     = esc_sql( self::dealers_table() );
 		$types = \FflSotCheckout\Core\License::TRANSFER_TYPES;
 		$in    = implode( ',', array_fill( 0, count( $types ), '%s' ) );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery
@@ -206,7 +210,7 @@ final class Repository {
 		if ( '' === $key || ! self::ready() ) {
 			return null;
 		}
-		$t = self::dealers_table();
+		$t = esc_sql( self::dealers_table() );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 		if ( 15 === strlen( $key ) ) {
 			$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE license_key = %s", $key ), ARRAY_A );
@@ -232,6 +236,7 @@ final class Repository {
 		global $wpdb;
 		foreach ( array( self::dealers_table(), self::zips_table() ) as $t ) {
 			foreach ( array( $t, $t . '_new', $t . '_old' ) as $x ) {
+				$x = esc_sql( $x );
 				$wpdb->query( "DROP TABLE IF EXISTS {$x}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			}
 		}

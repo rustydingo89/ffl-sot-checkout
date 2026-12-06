@@ -12,7 +12,7 @@
 
 namespace FflSotCheckout\Core;
 
-defined( 'ABSPATH' ) || defined( 'FFL_SOT_TESTING' ) || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Example table. Date-stamped so it is obvious when it was written.

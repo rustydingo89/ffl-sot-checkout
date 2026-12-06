@@ -6,6 +6,9 @@
  */
 
 define( 'FFL_SOT_TESTING', true );
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', __DIR__ . '/' );
+}
 
 spl_autoload_register(
 	static function ( $class ) {

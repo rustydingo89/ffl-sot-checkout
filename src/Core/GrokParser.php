@@ -11,7 +11,7 @@
 
 namespace FflSotCheckout\Core;
 
-defined( 'ABSPATH' ) || defined( 'FFL_SOT_TESTING' ) || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Pure helpers for the Grok tools.

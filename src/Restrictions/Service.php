@@ -172,6 +172,7 @@ final class Service {
 	 * @param mixed     $cart   Cart.
 	 */
 	public static function store_api_cart_errors( $errors, $cart = null ): void {
+		unset( $cart ); // Required hook argument; restrictions use the current cart.
 		self::$last_cart = null;
 		foreach ( self::cart_result()['messages'] as $i => $m ) {
 			$errors->add( 'ffl_sot_restricted_' . $i, esc_html( $m ) );

@@ -35,8 +35,8 @@ final class Importer {
 			set_time_limit( 0 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
 		}
 		Repository::install();
-		$dt = Repository::dealers_table();
-		$zt = Repository::zips_table();
+		$dt = esc_sql( Repository::dealers_table() );
+		$zt = esc_sql( Repository::zips_table() );
 
 		// 1) ZIP centroids.
 		$zips = (int) ( Repository::state()['zips'] ?? 0 );
@@ -108,6 +108,7 @@ final class Importer {
 
 	private static function drop( string $table ): void {
 		global $wpdb;
+		$table = esc_sql( $table );
 		$wpdb->query( "DROP TABLE IF EXISTS {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 	}
 
@@ -125,10 +126,13 @@ final class Importer {
 	 */
 	private static function swap( string $staging, string $live ): void {
 		global $wpdb;
+		$staging = esc_sql( $staging );
+		$live    = esc_sql( $live );
+		$old     = esc_sql( $live . '_old' );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		self::drop( $live . '_old' );
+		self::drop( $old );
 		$quiet = $wpdb->suppress_errors( true );
-		$wpdb->query( "RENAME TABLE {$live} TO {$live}_old, {$staging} TO {$live}" );
+		$wpdb->query( "RENAME TABLE {$live} TO {$old}, {$staging} TO {$live}" );
 		$wpdb->suppress_errors( $quiet );
 		if ( ! self::exists( $staging ) && self::exists( $live ) ) {
 			self::drop( $live . '_old' );
@@ -178,12 +182,14 @@ final class Importer {
 			}
 		}
 		self::drop( $table );
-		$wpdb->query( Repository::dealers_ddl( $table ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+		$dealers_ddl = Repository::dealers_ddl( esc_sql( $table ) );
+		$wpdb->query( $dealers_ddl ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$rows  = 0;
 		$geo   = 0;
 		$batch = array();
 		$seen  = array();
-		while ( ( $r = fgetcsv( $fh, 0, $del, '"', '\\' ) ) !== false ) {
+		$r     = fgetcsv( $fh, 0, $del, '"', '\\' );
+		while ( false !== $r ) {
 			$g    = static fn( $c ) => trim( (string) ( $r[ $idx[ $c ] ] ?? '' ) );
 			$regn = $g( 'LIC_REGN' );
 			$dist = str_pad( $g( 'LIC_DIST' ), 2, '0', STR_PAD_LEFT );
@@ -217,12 +223,47 @@ final class Importer {
 				substr( preg_replace( '/\D/', '', $g( 'VOICE_PHONE' ) ), 0, 20 ),
 			);
 			$batch[]      = $pt
-				? $wpdb->prepare( '(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%f,%f)', array_merge( $values, $pt ) )
-				: $wpdb->prepare( '(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL,NULL)', $values );
+				? $wpdb->prepare(
+					'(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%f,%f)',
+					$values[0],
+					$values[1],
+					$values[2],
+					$values[3],
+					$values[4],
+					$values[5],
+					$values[6],
+					$values[7],
+					$values[8],
+					$values[9],
+					$values[10],
+					$values[11],
+					$values[12],
+					$values[13],
+					$pt[0],
+					$pt[1]
+				)
+				: $wpdb->prepare(
+					'(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NULL,NULL)',
+					$values[0],
+					$values[1],
+					$values[2],
+					$values[3],
+					$values[4],
+					$values[5],
+					$values[6],
+					$values[7],
+					$values[8],
+					$values[9],
+					$values[10],
+					$values[11],
+					$values[12],
+					$values[13]
+				);
 			if ( count( $batch ) >= self::BATCH ) {
 				$rows += self::flush_dealers( $table, $batch );
 				$batch = array();
 			}
+			$r = fgetcsv( $fh, 0, $del, '"', '\\' );
 		}
 		$rows += self::flush_dealers( $table, $batch );
 		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
@@ -239,7 +280,8 @@ final class Importer {
 		if ( ! $batch ) {
 			return 0;
 		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+		$table = esc_sql( $table );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $batch values come from $wpdb->prepare().
 		$ok = $wpdb->query( "INSERT INTO {$table} (license_key,lic_regn,lic_dist,lic_type,expires,lic_seqn,license_name,business_name,premise_street,premise_city,premise_state,premise_zip,zip5,phone,lat,lng) VALUES " . implode( ',', $batch ) );
 		return false === $ok ? 0 : count( $batch );
 	}
@@ -264,10 +306,12 @@ final class Importer {
 			}
 		}
 		self::drop( $table );
-		$wpdb->query( Repository::zips_ddl( $table ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+		$zips_ddl = Repository::zips_ddl( esc_sql( $table ) );
+		$wpdb->query( $zips_ddl ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$rows  = 0;
 		$batch = array();
-		while ( ( $r = fgetcsv( $fh, 0, $del, '"', '\\' ) ) !== false ) {
+		$r     = fgetcsv( $fh, 0, $del, '"', '\\' );
+		while ( false !== $r ) {
 			$zip = trim( (string) ( $r[ $idx['GEOID'] ] ?? '' ) );
 			$lat = trim( (string) ( $r[ $idx['INTPTLAT'] ] ?? '' ) );
 			$lng = trim( (string) ( $r[ $idx['INTPTLONG'] ] ?? '' ) );
@@ -279,6 +323,7 @@ final class Importer {
 				$rows += self::flush_zips( $table, $batch );
 				$batch = array();
 			}
+			$r = fgetcsv( $fh, 0, $del, '"', '\\' );
 		}
 		$rows += self::flush_zips( $table, $batch );
 		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
@@ -294,7 +339,8 @@ final class Importer {
 		if ( ! $batch ) {
 			return 0;
 		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+		$table = esc_sql( $table );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $batch values come from $wpdb->prepare().
 		$ok = $wpdb->query( "INSERT INTO {$table} (zip5,lat,lng) VALUES " . implode( ',', $batch ) );
 		return false === $ok ? 0 : count( $batch );
 	}

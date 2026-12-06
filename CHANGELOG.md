@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-06
+
+### Changed
+- Prepared the plugin for a WordPress.org directory submission: WordPress-format `readme.txt` (Contributors placeholder, tags, Tested up to 7.1, short description under 150 characters), an External services section for the optional xAI Grok API and optional ATF/Census file imports (both off by default), and the plugin author set to Rusty Dingo Arms.
+- Admin settings now link to the xAI, Department of Justice and Census terms and privacy pages. A suggested privacy-policy statement is added under Settings → Privacy.
+- Importer and restriction service cleanups for WordPress coding standards (prepared SQL placeholders, hook signature).
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

@@ -20,16 +20,17 @@ foreach ( array( 'ffl_sot_settings', 'ffl_sot_grok_api_key', 'ffl_sot_grok_usage
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 foreach ( array( 'ffl_sot_dealers', 'ffl_sot_zips' ) as $ffl_sot_t ) {
-	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$ffl_sot_t}" );
-	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$ffl_sot_t}_new" );
-	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$ffl_sot_t}_old" );
+	foreach ( array( '', '_new', '_old' ) as $ffl_sot_sfx ) {
+		$ffl_sot_table = esc_sql( $wpdb->prefix . $ffl_sot_t . $ffl_sot_sfx );
+		$wpdb->query( "DROP TABLE IF EXISTS {$ffl_sot_table}" );
+	}
 }
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_ffl\\_sot\\_%' OR option_name LIKE '\\_transient\\_timeout\\_ffl\\_sot\\_%'" );
 
 if ( $ffl_sot_purge ) {
 	$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE '\\_ffl\\_sot\\_%'" );
 	$wpdb->query( "DELETE FROM {$wpdb->termmeta} WHERE meta_key = 'ffl_sot_class'" );
-	$ffl_sot_hpos = $wpdb->prefix . 'wc_orders_meta';
+	$ffl_sot_hpos = esc_sql( $wpdb->prefix . 'wc_orders_meta' );
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $ffl_sot_hpos ) ) === $ffl_sot_hpos ) {
 		$wpdb->query( "DELETE FROM {$ffl_sot_hpos} WHERE meta_key LIKE '\\_ffl\\_sot\\_%' OR meta_key LIKE '\\_wc\\_other/ffl-sot/%'" );
 	}

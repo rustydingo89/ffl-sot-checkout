@@ -1,39 +1,42 @@
-=== FFL & SOT Checkout for WooCommerce ===
-Contributors: (add your wordpress.org username)
+=== FFL/SOT Checkout for WooCommerce ===
+Contributors: rustydingo
 Tags: woocommerce, ffl, firearms, checkout, nfa
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Requires Plugins: woocommerce
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-FFL transfer checkout for WooCommerce: product flags, dealer finder, pickup rules, a restriction table, and server-side validation for block and classic checkout.
+FFL transfer checkout for WooCommerce: product flags, dealer finder, pickup rules, restriction table, and server-side validation.
 
 == Description ==
 
-**Not legal advice.** This plugin is a tool. The dealer is responsible for knowing and following federal, state and local law. The bundled restriction rows are an EXAMPLE on a fake state and must be replaced with rules your counsel has reviewed.
+**Not legal advice.** This plugin is a tool. The licensed dealer is responsible for knowing and following federal, state and local law. The bundled restriction rows are an EXAMPLE on a fake state and must be replaced with rules your counsel has reviewed.
+
+FFL/SOT Checkout is a free WooCommerce toolkit for small FFL and SOT dealers. It helps you flag products that need a transfer, collect the right checkout fields, look up a receiving dealer from a list you import, apply home-state pickup rules, enforce a restriction table you maintain, and charge transfer fees.
 
 Features:
 
 * Product compliance classes and FFL/NFA flags, with a category fallback.
 * A separate FFL shipping package offering *In-store pickup* or *Ship to dealer*, with transfer fees set per class.
 * Conditional checkout fields for both the block checkout and the classic checkout, checked again on the server when the order is placed.
-* Dealer finder built on the public ATF FFL list. You can import it with WP-CLI or upload it in admin. Search by ZIP and radius, or enter a dealer by hand.
+* Dealer finder built on the public ATF FFL list that you import yourself (WP-CLI or an admin upload). Search by ZIP and radius, or enter a dealer by hand. Nothing is fetched automatically.
 * Home-state pickup rules. Out-of-state handgun buyers must ship to a dealer.
 * An editable restriction table (state or ZIP, product class, capacity) that blocks the cart and payment.
-* An HPOS order box showing the transfer record, an eZ Check link, an SOT reminder and copy-on-file checkboxes.
+* An HPOS order box showing the transfer record, a link to ATF FFL eZ Check, an SOT reminder and copy-on-file checkboxes.
 * Customer transfer notes, an NFA pickup checklist, and a My Account transfer-status page.
-* Optional Grok tools (your own xAI key, off by default, admin-approved, never at checkout, no customer data): bulk flag suggestions, blocked-cart explanations, and checklist/FAQ drafts.
+* Optional Grok tools (your own xAI API key, off by default, admin-approved, never at checkout, no customer data): bulk flag suggestions, blocked-cart explanations, and checklist/FAQ drafts.
+
+The optional Grok/xAI API and any ATF or Census file downloads are off by default. See External services below.
 
 == Installation ==
 
-1. Upload the plugin folder to `/wp-content/plugins/` and activate it. WooCommerce must be active.
-2. Go to WooCommerce → FFL & SOT. Set your home state, your own FFL number and your fees.
+1. Upload the `ffl-sot-checkout` folder to `/wp-content/plugins/` and activate it. WooCommerce must be active.
+2. Go to WooCommerce → FFL/SOT Checkout. Set your home state, your own FFL number and your fees.
 3. Flag products, or set a class on product categories.
-4. Import the ATF list: `wp ffl-sot import --ffl=<file> --zcta=<file>`, or upload it on the Dealers tab. See `tools/README.md`.
-5. Enter your restriction rules after review by counsel.
+4. Optionally import the public ATF "complete list of FFLs" and the Census ZCTA gazetteer (for ZIP-radius search) on the Dealer list tab, or with WP-CLI: `wp ffl-sot import --ffl=<file> --zcta=<file>`. Until you import a list, customers can still enter a dealer by hand. The plugin never ships dealer data and never downloads these files unless you do it yourself.
+5. Enter your restriction rules after review by counsel. Leave restrictions off until you have done so.
 
 == Frequently Asked Questions ==
 
@@ -43,17 +46,59 @@ No. It enforces the rules you enter. The example rules use a fake state.
 
 = Is anything sent to xAI? =
 
-Only if you enable the Grok tools, enter your own key, and click a tool button in admin. Customer names, addresses, emails, phone numbers and license numbers are never sent.
+Only if you enable the Grok tools, enter your own API key, and click a tool button in wp-admin. Customer names, addresses, emails, phone numbers and license numbers are never sent. The tools are off by default and never run at checkout or on a schedule.
+
+= Does the plugin download the ATF FFL list automatically? =
+
+No. Importing a dealer list is optional and off until you upload or import the public files yourself. The plugin does not contact ATF or the Census Bureau on its own.
 
 = Does it work with HPOS and the block checkout? =
 
 Yes. Both are declared compatible and tested.
 
+= Where should I send support questions? =
+
+Use the WordPress.org support forum for this plugin, or the issue tracker on the public GitHub repository.
+
 == External services ==
 
-When an administrator uses an optional Grok tool, the plugin sends product names, categories or blocked-cart summaries to the xAI API (https://api.x.ai/v1/responses). Nothing is sent unless the tools are enabled and an API key is entered. xAI terms: https://x.ai/legal/terms-of-service, privacy: https://x.ai/legal/privacy-policy
+This plugin can contact third-party services only when a shop administrator opts in. Both features below are off by default. No customer checkout data is sent automatically, and the plugin does not load remote JavaScript or CSS, use tracking, or show upsells.
+
+= xAI Grok API (optional) =
+
+When an administrator enables Grok tools, enters their own xAI API key, and clicks a tool button in wp-admin, the plugin sends a request to the xAI Responses API at https://api.x.ai/v1/responses. The request may include product names and categories, blocked-cart summaries (rule IDs, product IDs and classes, states, the first three ZIP digits and fulfillment type), or non-personal shop settings and the administrator's notes, after automatic redaction. Customer names, addresses, emails, phone numbers and license numbers are never sent. Requests set `store: false`. Nothing is sent unless the tools are enabled and a key is saved, and nothing runs at checkout or on a schedule.
+
+* Service: https://x.ai/
+* Terms of Service: https://x.ai/legal/terms-of-service
+* Privacy Policy: https://x.ai/legal/privacy-policy
+
+= ATF Federal Firearms Listings and Census ZCTA gazetteer (optional) =
+
+The dealer finder works from files the site owner imports. The plugin does not fetch these files automatically. If you (or an optional helper script from the project's GitHub repository) download them, the request is only for the public files. No customer, order or site data is sent.
+
+The ATF "complete list of FFLs" is published by the Bureau of Alcohol, Tobacco, Firearms and Explosives (a component of the U.S. Department of Justice):
+
+* Listings: https://www.atf.gov/firearms/tools-and-services-firearms-industry/federal-firearms-listings
+* Privacy Policy: https://www.justice.gov/doj/privacy-policy
+* Website policies / terms: https://www.justice.gov/legalpolicies
+
+ZIP-radius search can use the U.S. Census Bureau ZCTA national gazetteer (public domain U.S. government work), which the site owner may also download and import:
+
+* Gazetteer files: https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html
+* Privacy Policy: https://www.census.gov/about/policies/privacy/privacy-policy.html
+* Website policies: https://www.census.gov/about/policies.html
+
+An "Verify with ATF FFL eZ Check" button on the order screen is a link to ATF's public eZ Check site (https://fflezcheck.atf.gov/FFLEzCheck/). The plugin does not send data there; the administrator's browser opens the site if they click the link.
 
 == Changelog ==
 
+= 0.1.1 =
+* WordPress.org submission prep: readme.txt headers and External services disclosure, author set to Rusty Dingo Arms, and coding-standard cleanups.
+
 = 0.1.0 =
-* First release. See CHANGELOG.md.
+* First release: product flags, transfer shipping, dealer finder, pickup and restriction rules, HPOS order box, optional Grok tools (off by default), and server-side checkout validation.
+
+== Upgrade Notice ==
+
+= 0.1.1 =
+Documentation and WordPress.org readiness. Optional Grok tools and ATF/Census imports stay off until you enable or run them.

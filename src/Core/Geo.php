@@ -7,7 +7,7 @@
 
 namespace FflSotCheckout\Core;
 
-defined( 'ABSPATH' ) || defined( 'FFL_SOT_TESTING' ) || exit;
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Haversine distance and bounding boxes.
