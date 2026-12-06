@@ -33,6 +33,53 @@ final class TransferRates {
 		add_filter( 'woocommerce_package_rates', array( __CLASS__, 'rates' ), 50, 2 );
 		add_filter( 'woocommerce_shipping_package_name', array( __CLASS__, 'package_name' ), 10, 3 );
 		add_filter( 'woocommerce_hidden_order_itemmeta', array( __CLASS__, 'hide_meta' ) );
+		add_action( 'woocommerce_cart_calculate_fees', array( __CLASS__, 'fee_line' ) );
+	}
+
+	/** True when the transfer fee is charged as its own fee line instead of the rate price. */
+	public static function fee_as_line(): bool {
+		return 'fee' === Settings::get( 'fee_display' );
+	}
+
+	/**
+	 * Classes of the FFL items in a list of cart rows, one entry per unit.
+	 *
+	 * @param array $rows Cart rows ('data', 'quantity').
+	 * @return string[]
+	 */
+	public static function classes_of( array $rows ): array {
+		$classes = array();
+		foreach ( $rows as $row ) {
+			$info = Products::info( $row['data'] ?? null );
+			if ( ! $info['ffl'] ) {
+				continue;
+			}
+			$classes = array_merge( $classes, array_fill( 0, max( 1, (int) ( $row['quantity'] ?? 1 ) ), $info['class'] ) );
+		}
+		return $classes;
+	}
+
+	/**
+	 * "FFL transfer fee" line when the fee is shown separately.
+	 *
+	 * @param \WC_Cart $cart Cart.
+	 */
+	public static function fee_line( $cart ): void {
+		if ( ! self::fee_as_line() || ! $cart instanceof \WC_Cart ) {
+			return;
+		}
+		$classes = self::classes_of( $cart->get_cart() );
+		if ( ! $classes ) {
+			return;
+		}
+		$quote  = FeeCalculator::quote( $classes, Settings::fees(), (string) Settings::get( 'fee_mode' ) );
+		$kind   = Cart::chosen_fulfillment();
+		$amount = 'pickup' === $kind ? $quote['pickup'] : ( 'dealer' === $kind ? $quote['dealer'] : 0.0 );
+		if ( $amount <= 0 ) {
+			return;
+		}
+		$label = (string) Settings::get( 'fee_line_label' );
+		$cart->add_fee( '' !== trim( $label ) ? $label : __( 'FFL transfer fee', 'ffl-sot-checkout' ), $amount, wc_tax_enabled() );
 	}
 
 	public static function hide_meta( $keys ) {
@@ -133,18 +180,15 @@ final class TransferRates {
 		if ( empty( $package[ self::PKG_FLAG ] ) ) {
 			return $rates;
 		}
-		$classes = array();
-		foreach ( (array) ( $package['contents'] ?? array() ) as $row ) {
-			$c       = Products::info( $row['data'] ?? null )['class'];
-			$classes = array_merge( $classes, array_fill( 0, max( 1, (int) ( $row['quantity'] ?? 1 ) ), $c ) );
-		}
-		$quote = FeeCalculator::quote( $classes, Settings::fees(), (string) Settings::get( 'fee_mode' ) );
-		$out   = array();
+		$classes = self::classes_of( (array) ( $package['contents'] ?? array() ) );
+		$quote   = FeeCalculator::quote( $classes, Settings::fees(), (string) Settings::get( 'fee_mode' ) );
+		$out     = array();
+		$line    = self::fee_as_line();
 
 		if ( self::pickup_offered( $classes, strtoupper( (string) ( $package['destination']['state'] ?? '' ) ) ) ) {
-			$out[ self::METHOD_ID . ':pickup' ] = self::rate( 'pickup', (string) Settings::get( 'pickup_label' ), $quote['pickup'] );
+			$out[ self::METHOD_ID . ':pickup' ] = self::rate( 'pickup', self::label( (string) Settings::get( 'pickup_label' ), $line, $quote['pickup'] ), $line ? 0.0 : $quote['pickup'] );
 		}
-		$out[ self::METHOD_ID . ':dealer' ] = self::rate( 'dealer', (string) Settings::get( 'dealer_label' ), $quote['dealer'] );
+		$out[ self::METHOD_ID . ':dealer' ] = self::rate( 'dealer', self::label( (string) Settings::get( 'dealer_label' ), $line, $quote['dealer'] ), $line ? 0.0 : $quote['dealer'] );
 		/**
 		 * Filter the transfer rates for the FFL package.
 		 *
@@ -169,6 +213,19 @@ final class TransferRates {
 			return true;
 		}
 		return PickupPolicy::evaluate( Settings::home_state(), $ship_state, $classes, $opts )['allowed'];
+	}
+
+	/**
+	 * In fee-line mode the rate itself is free, so name the fee in the label
+	 * instead of letting the checkout say "FREE".
+	 */
+	private static function label( string $label, bool $line, float $fee ): string {
+		if ( ! $line || $fee <= 0 ) {
+			return $label;
+		}
+		$price = html_entity_decode( wp_strip_all_tags( wc_price( $fee ) ), ENT_QUOTES, 'UTF-8' );
+		/* translators: 1: rate label, 2: transfer fee amount */
+		return sprintf( __( '%1$s (+ %2$s transfer fee)', 'ffl-sot-checkout' ), $label, $price );
 	}
 
 	private static function rate( string $kind, string $label, float $cost ): \WC_Shipping_Rate {
