@@ -98,4 +98,28 @@ final class CheckoutRules {
 		}
 		return strtoupper( $shipping_state );
 	}
+
+	/**
+	 * Remove duplicate messages, and restriction messages (codes starting
+	 * with "restricted_") that are already on screen as notices.
+	 *
+	 * @param array<string,string> $errors Errors keyed by code.
+	 * @param string[]             $shown  Notice texts already queued (may be HTML-escaped).
+	 * @return array<string,string>
+	 */
+	public static function dedupe( array $errors, array $shown = array() ): array {
+		$norm = static fn( $m ) => trim( (string) preg_replace( '/\s+/', ' ', preg_replace( '/<[^>]*>/', '', html_entity_decode( (string) $m, ENT_QUOTES ) ) ) );
+		$on   = array_flip( array_map( $norm, $shown ) );
+		$out  = array();
+		$seen = array();
+		foreach ( $errors as $code => $msg ) {
+			$key = $norm( $msg );
+			if ( isset( $seen[ $key ] ) || ( 0 === strpos( (string) $code, 'restricted_' ) && isset( $on[ $key ] ) ) ) {
+				continue;
+			}
+			$seen[ $key ] = true;
+			$out[ $code ] = $msg;
+		}
+		return $out;
+	}
 }

@@ -91,8 +91,10 @@ final class Validator {
 	private static function pickup_message( string $msg ): string {
 		$home = Settings::home_state();
 		if ( false !== strpos( $msg, 'only available to residents' ) ) {
-			/* translators: %s: two-letter state code. */
-			return sprintf( __( 'In-store pickup of these items is only available to %s residents. Choose shipping to a licensed dealer in your state instead.', 'ffl-sot-checkout' ), $home );
+			$states = Settings::states();
+			$name   = isset( $states[ $home ] ) ? html_entity_decode( (string) $states[ $home ] ) : $home;
+			/* translators: %s: state name. */
+			return sprintf( __( 'In-store pickup of these items is only available to %s residents. Choose shipping to a licensed dealer in your state instead.', 'ffl-sot-checkout' ), $name );
 		}
 		return '' !== $msg ? __( 'In-store pickup is not available for these items. Choose shipping to your dealer.', 'ffl-sot-checkout' ) : $msg;
 	}
@@ -165,7 +167,7 @@ final class Validator {
 		$r               = self::evaluate( $summary, $fields, $summary['has_ffl'] ? $fulfillment : '', $state, $zip );
 		if ( $r['errors'] ) {
 			Restrictions::log( $r['restriction'], 'checkout' );
-			throw new RouteException( 'ffl_sot_checkout_invalid', esc_html( implode( ' ', array_values( $r['errors'] ) ) ), 400 );
+			throw new RouteException( 'ffl_sot_checkout_invalid', esc_html( implode( ' ', array_values( CheckoutRules::dedupe( $r['errors'] ) ) ) ), 400 );
 		}
 		Meta::record( $order, $summary, $fields, $fulfillment, $r['dealer'], $r['restriction'] );
 		$order->save();
@@ -196,7 +198,7 @@ final class Validator {
 		if ( $r['errors'] ) {
 			Restrictions::log( $r['restriction'], 'checkout', $order->get_id() );
 			$order->update_status( 'failed', __( 'FFL/SOT Checkout: order failed the server-side transfer check.', 'ffl-sot-checkout' ) );
-			throw new RouteException( 'ffl_sot_checkout_invalid', esc_html( implode( ' ', array_values( $r['errors'] ) ) ), 400 );
+			throw new RouteException( 'ffl_sot_checkout_invalid', esc_html( implode( ' ', array_values( CheckoutRules::dedupe( $r['errors'] ) ) ) ), 400 );
 		}
 	}
 
@@ -212,8 +214,21 @@ final class Validator {
 			return;
 		}
 		$r = self::classic_eval( (array) $data, $summary );
-		foreach ( $r['errors'] as $code => $msg ) {
+		// The cart check (woocommerce_check_cart_items) already printed the
+		// cart-level restriction notices; do not list the same message twice.
+		$shown = array();
+		if ( function_exists( 'wc_get_notices' ) ) {
+			foreach ( (array) wc_get_notices( 'error' ) as $n ) {
+				$shown[] = is_array( $n ) ? (string) ( $n['notice'] ?? '' ) : (string) $n;
+			}
+		}
+		foreach ( CheckoutRules::dedupe( $r['errors'], $shown ) as $code => $msg ) {
 			$errors->add( 'ffl_sot_' . $code, esc_html( $msg ) );
+		}
+		if ( ! empty( $r['restriction']['blocked'] ) && is_object( $errors ) && method_exists( $errors, 'remove' ) ) {
+			// Payment methods are hidden on purpose while a rule blocks the cart,
+			// so WooCommerce's "Invalid payment method" is noise here.
+			$errors->remove( 'payment' );
 		}
 		if ( $r['errors'] ) {
 			Restrictions::log( $r['restriction'], 'checkout' );
