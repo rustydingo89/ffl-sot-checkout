@@ -68,6 +68,18 @@ Hard-won edge cases from Forge's production work, carried into the design:
   - The restriction rules option was decoded incorrectly.
   - The flag-suggestion scope ignored category classes.
 
+## v0.2.0 polish pass (2026-12-06)
+
+The owner asked for every project to be walked as a real user and made robust. A Grok Bot agent did this pass for v0.2.0 on the same kind of box-local test site (WordPress 7.1, WooCommerce 11.3, SQLite, fake products, fake dealers, fake states `YY`/`ZZ`, Cash on delivery only), driving headless Chrome through the README steps and every checkout path:
+
+- Block checkout: accessory only, FFL item to a dealer (empty fields, then the dealer finder), pickup as a resident and as a non-resident, NFA item with and without the acknowledgement, a mixed cart, and a 30-round magazine to `ZZ`.
+- Classic checkout: accessory only, NFA item with missing fields then complete, pickup as a non-resident, manual dealer entry, and the magazine rule.
+- The separate fee line on both checkouts, the order box, the customer status email, the new-order email, bulk edit, the setup wizard, the orders filter, admin and CLI dealer imports, and uninstall cleanup on a scratch database.
+
+What that walk-through found is listed under *Fixed* in the [CHANGELOG](CHANGELOG.md#020---2026-12-06). The worst was an infinite loop in the dealer and ZIP importers on any blank, invalid or duplicate row. New behavior is covered by 16 new PHPUnit tests (104 tests in total) and Node tests for the JS helpers, all run in CI.
+
+**No Grok API calls were made for v0.2.0.** The Grok tools did not change in this release, and their live test is recorded below. The new screenshots (14–17 and the updated order box) come from the test site and contain only fake data.
+
 ## Grok tools in the plugin
 
 These are optional, use the owner's key and are off by default. They are described in detail in the [README](README.md#grok-tools-optional).

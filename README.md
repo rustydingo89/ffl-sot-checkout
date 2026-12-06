@@ -15,14 +15,15 @@ A WooCommerce checkout for licensed firearms dealers. It handles FFL transfers, 
 
 | | |
 | --- | --- |
-| **Product flags** | An *FFL / NFA* product-data tab sets a compliance class: handgun, long gun, receiver, suppressor, SBR, SBS, AOW, magazine, ammo and others. You can also set the FFL-required and NFA flags, a capacity, and per-rule exemptions. Categories can carry a class that products inherit. Badges appear in the catalog and a notice on the product page. |
-| **Transfer shipping** | FFL items are split into their own package with exactly two rates, *In-store pickup* and *Ship to my FFL / SOT dealer*. The fee is set per class (pickup, handgun, long gun, NFA) and charged once at the highest rate or per item. No shipping-zone setup is needed, and door rates never reach a firearm. |
+| **Setup wizard** | Five short steps after activation: your shop (prefilled from the WooCommerce store address), pickup and fees, a class for each product category (with one-click suggestions from the category names, nothing set until you save), the dealer list, and a checklist of anything still open. The **Setup** tab keeps that checklist with a *Fix* link per item. |
+| **Product flags** | An *FFL / NFA* product-data tab sets a compliance class: handgun, long gun, receiver, suppressor, SBR, SBS, AOW, magazine, ammo and others. You can also set the FFL-required and NFA flags, a capacity, and per-rule exemptions. Categories can carry a class that products inherit. Badges appear in the catalog and a notice on the product page. The products list has an *FFL / NFA* column and bulk edit can set or clear the class on many products at once. |
+| **Transfer shipping** | FFL items are split into their own package with exactly two rates, *In-store pickup* and *Ship to my FFL / SOT dealer*. The fee is set per class (pickup, handgun, long gun, NFA) and charged once at the highest rate or per item. It is shown as the rate price, or (optional) as a separate *FFL transfer fee* line. No shipping-zone setup is needed, and door rates never reach a firearm. |
 | **Conditional checkout fields** | State of residence, an eligibility statement, an NFA acknowledgement, and the receiving dealer's name, FFL number, city and phone. They appear and are required only when the cart needs them. They are built as WooCommerce additional checkout fields for blocks and as matching fields on classic checkout. |
-| **Dealer finder** | Search the imported ATF list by ZIP and radius (10/25/50/100 mi). Results include only license types that can receive transfers, and your own license is hidden. Selecting a dealer fills the fields, and manual entry always works. NFA carts get the note *"SOT status is not on the ATF list"*. |
+| **Dealer finder** | Search the imported ATF list, or your own short dealer CSV, by ZIP and radius (10/25/50/100 mi). Results include only license types that can receive transfers, and your own license is hidden. Selecting a dealer fills the fields, and manual entry always works. NFA carts get the note *"SOT status is not on the ATF list"*. |
 | **Home-state pickup rules** | Pickup is offered only when your home state is set. Handguns, receivers, other firearms and NFA items can be picked up only by home-state residents. Out-of-state long-gun pickup is an opt-in setting that is off by default. |
 | **Restriction engine** | You define the rules in an editable table: classes × states × ZIP prefixes × scope (destination / residence / either) × fulfillment (door / dealer / pickup) × capacity. Developers can add rules with the `ffl_sot_restriction_rules` filter. A matching rule blocks the cart and checkout and hides payment methods, whatever the gateway. An anonymous block log records what was blocked. |
 | **Server-side guards** | Every order is validated again on the server. For block checkout this happens in `update_order_from_request` and again in `checkout_order_processed`. For classic checkout it happens in `after_checkout_validation`. The Store API flags only drive the UI. |
-| **Order admin (HPOS)** | A transfer box on each order shows the dealer as entered and as matched on the ATF list (with the list month), an eZ Check link, an SOT reminder, *copy on file* checkboxes and the transfer status. A server-check stamp records when the checks passed. |
+| **Order admin (HPOS)** | A transfer box on each order shows the dealer as entered and as matched on the ATF list (with the list month), the expiry decoded from the license number (with a warning when it is expired, close, or the code is invalid), an eZ Check link, an SOT reminder, *copy on file* checkboxes and the transfer status, with an optional email to the customer when the status changes. Marking a dealer's FFL copy on file remembers it, so later orders to the same unexpired license say so. A server-check stamp records when the checks passed. The orders list gets a *Transfer* column and a filter (transfer, NFA, FFL copy needed, pickup), and the new-order email to the shop includes a transfer summary. |
 | **Customer side** | The thank-you page, order emails and My Account show the transfer steps. Pickup copy and dealer copy are kept apart. NFA pickup orders show your own checklist. The *Transfer status* page shows status steps only. |
 | **Optional Grok tools** | Bulk product-flag suggestions, plain-English explanations of blocked carts and order checks, and drafts of your NFA checklist and FAQ. They use your own xAI key, are off by default, run only when an admin starts them, and never send customer data. See [Grok tools](#grok-tools-optional). |
 
@@ -32,9 +33,11 @@ A WooCommerce checkout for licensed firearms dealers. It handles FFL transfers, 
 | --- | --- |
 | ![Checkout without FFL items](.github/screenshots/01-checkout-no-ffl.png) <br> **No FFL items:** a normal checkout with no extra fields. | ![Checkout with an FFL item](.github/screenshots/02-checkout-with-ffl.png) <br> **FFL item:** its own *Firearms / NFA transfer* shipment and the transfer fields. |
 | ![Dealer finder results](.github/screenshots/03-dealer-picker-results.png) <br> **Dealer finder:** ZIP and radius search of the imported ATF list, with the SOT note for NFA carts. | ![Dealer selected](.github/screenshots/04-dealer-selected.png) <br> **Dealer selected:** the dealer fields are filled; manual entry still works. |
-| ![Restriction block](.github/screenshots/05-restriction-block.png) <br> **Restriction block:** a resident of `ZZ` is blocked from an NFA item by the EXAMPLE rule, even with a dealer in `YY` (scope: *either*). | ![Order transfer box](.github/screenshots/12-order-transfer-box.png) <br> **Order box (HPOS):** ATF match, eZ Check, SOT reminder, copies on file, status. |
+| ![Restriction block](.github/screenshots/05-restriction-block.png) <br> **Restriction block:** a resident of `ZZ` is blocked from an NFA item by the EXAMPLE rule, even with a dealer in `YY` (scope: *either*). | ![Order transfer box](.github/screenshots/12-order-transfer-box.png) <br> **Order box (HPOS):** ATF match, license expiry warning (the demo licenses are fake and dated), eZ Check, copies on file, status. |
 | ![Settings](.github/screenshots/06-admin-settings.png) <br> **Settings:** shop, home state, pickup and residency, fees, copy. | ![Restrictions](.github/screenshots/07-admin-restrictions.png) <br> **Restrictions:** the rules table with the dated counsel notice and the anonymous block log. |
 | ![Grok flag suggestions](.github/screenshots/09-grok-flag-suggestions.png) <br> **Grok flag suggestions:** a class, confidence and reason per product. Rows under 60% start unchecked, and nothing changes until you approve. | ![Grok explanation of a block](.github/screenshots/10-grok-explain-block.png) <br> **Explain a block:** a plain-English reading of *your* rule, shown in the log. |
+| ![Setup wizard](.github/screenshots/14-setup-wizard.png) <br> **Setup wizard:** the product-class step with suggestions from the category names. | ![Setup checklist](.github/screenshots/15-setup-checklist.png) <br> **Setup tab:** what is done and what still needs a look. |
+| ![Orders list](.github/screenshots/16-orders-transfer-column.png) <br> **Orders list:** the *Transfer* column and filter: FFL or NFA, pickup or dealer, status, missing copies. | ![Products list](.github/screenshots/17-products-ffl-column.png) <br> **Products list:** the *FFL / NFA* column; bulk edit sets or clears the class. |
 | ![Grok drafts](.github/screenshots/11-grok-tab-drafts.png) <br> **Grok tab:** your own key and daily cap, plus checklist and FAQ drafts with `[PLACEHOLDERS]`. | ![Grok order note](.github/screenshots/13-order-grok-note.png) <br> **Explain transfer checks:** a private order note for staff. |
 
 > **About the Grok screenshots:** they were captured on the offline demo with `demo/ffl-sot-demo.php`, which answers `api.x.ai` requests locally with a labeled fixture (`[demo fixture: offline stand-in, not a real Grok response]`) because no API key was available when the screenshots were taken. The request and response handling, validation and approval flow you see are the plugin's real code paths. With a real key, the text comes from Grok.
@@ -60,7 +63,7 @@ flowchart TB
     G["Grok tools<br/>suggest · explain · drafts"]
   end
 
-  CORE["Pure core · src/Core (PHPUnit)<br/>ProductClass · FeeCalculator · PickupPolicy · CheckoutRules<br/>RestrictionEngine · License · Geo · GrokParser"]
+  CORE["Pure core · src/Core (PHPUnit)<br/>ProductClass · FeeCalculator · PickupPolicy · CheckoutRules<br/>RestrictionEngine · License · DealerRow · SetupStatus · Geo · GrokParser"]
 
   ATF[("ATF FFL list<br/>fetched monthly")]
   ZCTA[("Census ZCTA<br/>ZIP centroids")]
@@ -83,7 +86,7 @@ flowchart TB
   G -->|private note| O
 ```
 
-- **Pure core:** `src/Core` has no WordPress dependency and is covered by PHPUnit: the restriction matrix, fees, pickup policy, checkout rules, license and geo helpers, and Grok response parsing.
+- **Pure core:** `src/Core` has no WordPress dependency and is covered by PHPUnit: the restriction matrix, fees, pickup policy, checkout rules, license and geo helpers, dealer-file parsing, the setup checklist, and Grok response parsing.
 - **Server-side guards first:** the Store API cart extension (`fflsot.has_ffl`, `has_nfa`, `show_dealer`, …) only toggles fields in the browser. Orders are always validated again on the server from the order itself.
 - **Portable SQL:** dealer search narrows rows with a SQL bounding box and computes distances in PHP. Imports load into a staging table and swap it in, using an atomic `RENAME` on MySQL and a copy on SQLite. The plugin runs on MySQL/MariaDB and on the SQLite Database Integration.
 - **HPOS-safe:** the plugin reads and writes order data only through `WC_Order` meta methods. The order box registers on both the HPOS screen and the legacy screen.
@@ -96,15 +99,27 @@ flowchart TB
 
 ## Install
 
-1. Download or clone into `wp-content/plugins/ffl-sot-checkout` and activate it. WooCommerce must be active.
-2. Go to **WooCommerce → FFL/SOT Checkout → General**. Set your **home state**, shop ZIP, your own FFL number (optional), the dealer-documents email, fees and labels. Turn on in-store pickup if you offer it.
-3. Tag products: use the **FFL / NFA** tab on each product, or set a class on categories (**Products → Categories**). **Products → FFL flag suggestions** can propose classes in bulk (optional, Grok).
-4. Import the dealer list (optional but recommended). See [`tools/README.md`](tools/README.md).
+1. Download `ffl-sot-checkout.zip` from the [latest release](https://github.com/rustydingo89/ffl-sot-checkout/releases/latest) and upload it under **Plugins → Add New → Upload Plugin** (or clone into `wp-content/plugins/ffl-sot-checkout`), then activate it. WooCommerce must be active.
+2. Click **Run setup** in the notice (or **WooCommerce → FFL/SOT Checkout → Run setup wizard**) and go through the five steps:
+   1. **Your shop:** home state, ZIP, your own FFL number (optional, hidden from the dealer finder) and the email dealers send their FFL copies to.
+   2. **Pickup and fees:** in-store pickup on or off, the fee per class, and whether the fee is the rate price or its own line.
+   3. **Product classes:** a class per category. *Use the suggestions for empty rows* fills them from the category names; check each one before you save. Single products can override it on their **FFL / NFA** tab, and bulk edit on the products list works too. **Products → FFL flag suggestions** can propose classes per product (optional, Grok).
+   4. **Dealer list:** upload the ATF list or your own CSV (see below), or skip; customers can always type their dealer by hand.
+   5. **Done:** the checklist of anything still open. It stays on the **Setup** tab.
+
+   Every setting is also on the **General**, **Restrictions** and **Dealer list** tabs.
+3. Dealer list (optional but recommended). The full ATF list needs a ZIP-centroid file once; see [`tools/README.md`](tools/README.md).
    ```bash
    wp ffl-sot import --ffl=1226-ffl-list.csv --zcta=2024_Gaz_zcta_national.txt
    ```
-5. If you need restrictions, add your own rules on the **Restrictions** tab, review them with counsel, record the review date, and turn on enforcement.
-6. Place a test order of each kind (door-only, pickup, dealer, NFA) before going live.
+   Or use a short list of your own, with a header row (street and phone optional):
+   ```csv
+   license,name,street,city,state,zip,phone
+   9-00-001-01-6A-00001,Example Arms (DEMO),100 Sample St,Demoville,YY,00101,555-010-0001
+   ```
+   Upload it on the **Dealer list** tab and tick *This is my own short list*, or run `wp ffl-sot import --ffl=my-dealers.csv --min-rows=1`. Headers such as `FFL Number`, `Dealer Name`, `ST` and `Zip Code` are recognized too. Blank, duplicate and invalid rows are skipped and counted. A short list replaces the whole dealer list.
+4. If you need restrictions, add your own rules on the **Restrictions** tab, review them with counsel, record the review date, and turn on enforcement.
+5. Place a test order of each kind (accessory only, pickup, dealer, NFA) with a test payment method such as Cash on delivery before going live.
 
 ## Configuration reference
 
@@ -115,10 +130,11 @@ flowchart TB
 | Allow out-of-state long-gun pickup | off | Handguns, receivers and NFA items are always resident-only. |
 | Fees (pickup / handgun / long gun / NFA) | 0 | No defaults; set your own. |
 | Multiple items | highest once | Or per item. |
+| Show the transfer fee as | rate price | Or a separate fee line (label default: *FFL transfer fee*, taxable when taxes are on). |
 | Eligibility / NFA acknowledgement text | generic | Rewrite for your shop. |
 | NFA pickup checklist | *(empty)* | Your own template. The Grok tab can draft one. |
 | Enforce restriction rules | off | The table starts empty. |
-| Dealer list minimum rows | 50,000 | A new import replaces the live list only if it has at least this many rows. |
+| Dealer list minimum rows | 50,000 | A new import replaces the live list only if it has at least this many rows. Tick *This is my own short list* (or `--min-rows=1`) for your own CSV. |
 | Grok tools / API key / model / daily cap | off / – / `grok-4.7` / 50 | The key is stored in its own non-autoloaded option and is never displayed. |
 | Delete product and order data on uninstall | off | Settings, logs and dealer tables are always removed. |
 
@@ -152,6 +168,8 @@ Order meta, read with `$order->get_meta()`:
 - `_ffl_sot_transfer_status`
 - `_ffl_sot_restriction_check`
 
+Dealer FFL copies marked on file are remembered in the `ffl_sot_ffl_on_file` option (license key → order id and time). Uninstall removes it with the other settings.
+
 ## Grok tools (optional)
 
 The Grok tools are off by default. To use them, enable them on the **Grok** tab and paste **your own** xAI API key. They call `POST https://api.x.ai/v1/responses` with model `grok-4.7`, which you can change, and they send `store: false`.
@@ -173,11 +191,15 @@ Guarantees:
 
 ```bash
 composer update          # PHPUnit, WPCS, PHPCompatibility
-vendor/bin/phpunit       # 88 tests: restriction matrix, fees, pickup, checkout rules, license, Grok parser
+vendor/bin/phpunit       # 104 tests: restrictions, fees, pickup, checkout rules, license expiry, dealer rows, setup checks, Grok parser
 vendor/bin/phpcs         # WordPress Coding Standards
+node --test tests/js/*.test.js   # checkout and admin JS helpers
+tools/build-zip.sh dist  # the installable zip (runtime files only)
 ```
 
-Continuous integration lives in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs `php -l` on PHP 8.1–8.4, PHPUnit, PHPCS and a JS syntax check.
+Continuous integration lives in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs `php -l` on PHP 8.1–8.4, PHPUnit, PHPCS, a JS syntax check, the JS tests, and builds and checks the plugin zip.
+
+Translations: [`languages/ffl-sot-checkout.pot`](languages/ffl-sot-checkout.pot) (`wp i18n make-pot . languages/ffl-sot-checkout.pot --exclude=vendor,tests,demo,tools`).
 
 To reproduce the demo **on a throwaway local site only** (it refuses to run unless `WP_ENVIRONMENT_TYPE` is `local`):
 

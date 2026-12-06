@@ -26,6 +26,23 @@ wp ffl-sot status
 
 You can also upload both files under **WooCommerce → FFL/SOT Checkout → Dealer list** if your upload limit allows it.
 
+## Your own dealer list
+
+If you only work with a few dealers, or cannot use the ATF file, import a CSV of your own. It needs a header row and these columns (any order; `street` and `phone` are optional):
+
+```csv
+license,name,street,city,state,zip,phone
+9-00-001-01-6A-00001,Example Arms (DEMO),100 Sample St,Demoville,YY,00101,555-010-0001
+```
+
+Common header names such as `FFL Number`, `Dealer Name`, `ST` and `Zip Code` work too. The license must be the full 15-character FFL number; rows without it, a 2-letter state or a ZIP are skipped and counted, and duplicates are dropped.
+
+```bash
+wp ffl-sot import --ffl=my-dealers.csv --min-rows=1   # ZIP centroids must have been imported once
+```
+
+Or upload it on the **Dealer list** tab and tick *This is my own short list*. A short list replaces the whole dealer list.
+
 ## Monthly refresh
 
 `refresh-ffl-list.sh` runs the fetcher and the import on the machine that hosts WordPress. See the cron line in the script. Safety rails:
