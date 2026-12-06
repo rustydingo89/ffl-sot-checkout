@@ -1,0 +1,44 @@
+/* FFL/SOT Checkout: storefront + checkout styles. Neutral, theme-friendly. */
+.ffl-sot-finder {
+	margin: 16px 0 24px;
+	padding: 16px;
+	border: 1px solid rgba(0, 0, 0, .15);
+	border-radius: 6px;
+	background: rgba(0, 0, 0, .02);
+}
+.ffl-sot-finder[hidden] { display: none; }
+.ffl-sot-finder__title { margin: 0 0 8px; font-size: 1.05em; }
+.ffl-sot-finder__form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ffl-sot-finder__form label { font-size: .9em; }
+.ffl-sot-finder__zip { width: 7em; padding: 6px 8px; }
+.ffl-sot-finder__radius { padding: 6px; }
+.ffl-sot-finder button { cursor: pointer; padding: 6px 14px; border-radius: 4px; border: 1px solid currentColor; background: transparent; }
+.ffl-sot-finder__go { font-weight: 600; }
+.ffl-sot-finder__msg { margin: 10px 0 4px; font-size: .92em; }
+.ffl-sot-finder__list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+.ffl-sot-dealer { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid rgba(0, 0, 0, .08); }
+.ffl-sot-dealer__main { display: flex; flex-direction: column; }
+.ffl-sot-dealer__addr, .ffl-sot-dealer__meta { font-size: .88em; opacity: .8; }
+.ffl-sot-finder__chosen { margin-top: 10px; padding: 10px 12px; border-left: 4px solid #2e7d32; background: rgba(46, 125, 50, .07); }
+.ffl-sot-finder__chosen p { margin: 0 0 4px; }
+.ffl-sot-finder__tick { color: #2e7d32; }
+.ffl-sot-finder__manual, .ffl-sot-finder__source { font-size: .85em; opacity: .75; margin: 8px 0 0; }
+.ffl-sot-finder__sot { margin: 0 0 10px; padding: 8px 10px; border-left: 4px solid #b26a00; background: rgba(178, 106, 0, .08); font-size: .9em; }
+.ffl-sot-finder__sot[hidden] { display: none; }
+
+.ffl-sot-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: .75em; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.ffl-sot-badge--ffl { background: #e8eef7; color: #1d3b63; }
+.ffl-sot-badge--nfa { background: #fbeee0; color: #7a4100; }
+.ffl-sot-badge--sot { background: #fbeee0; color: #7a4100; text-transform: none; }
+
+.ffl-sot-product-note { margin: 12px 0; padding: 10px 12px; border-left: 4px solid #1d3b63; background: #f3f6fa; }
+.ffl-sot-product-note p { margin: 0; }
+.ffl-sot-customer-box { margin: 24px 0; padding: 16px; border: 1px solid rgba(0, 0, 0, .12); border-radius: 6px; }
+.ffl-sot-classic h3 { margin-top: 24px; }
+.ffl-sot-tracker ol { list-style: none; margin: 0 0 24px; padding: 0; }
+.ffl-sot-step { padding: 6px 0 6px 28px; position: relative; }
+.ffl-sot-step::before { content: ""; position: absolute; left: 6px; top: 11px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #9aa5b1; }
+.ffl-sot-step--done::before { background: #2e7d32; border-color: #2e7d32; }
+.ffl-sot-step--current { font-weight: 600; }
+.ffl-sot-step--current::before { border-color: #1d3b63; background: #fff; box-shadow: 0 0 0 3px rgba(29, 59, 99, .2); }
+.ffl-sot-step--todo { opacity: .6; }
