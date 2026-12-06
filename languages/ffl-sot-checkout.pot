@@ -1,0 +1,1880 @@
+# Copyright (C) 2026 Rusty Dingo Arms
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-06T19:22:40+00:00\n"
+"Project-Id-Version: FFL/SOT Checkout for WooCommerce 0.1.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ffl-sot-checkout\n"
+"X-Domain: ffl-sot-checkout\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: ffl-sot-checkout.php:3
+msgid "FFL/SOT Checkout for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: ffl-sot-checkout.php:4
+msgid "https://github.com/rustydingo89/ffl-sot-checkout"
+msgstr ""
+
+#. Description of the plugin
+#: ffl-sot-checkout.php:5
+msgid "Free checkout toolkit for small FFL/SOT dealers: product FFL/NFA flags, conditional transfer fields, a self-hosted FFL dealer finder, home-state pickup rules, a dealer-maintained state restriction table, transfer shipping fees, and optional Grok-assisted admin tools."
+msgstr ""
+
+#. Author of the plugin
+#: ffl-sot-checkout.php:12
+msgid "Rusty Dingo Arms"
+msgstr ""
+
+#: ffl-sot-checkout.php:68
+msgid "FFL/SOT Checkout needs WooCommerce to be active."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:44
+#: src/Admin/SettingsPage.php:148
+#: src/Plugin.php:60
+msgid "FFL/SOT Checkout"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:48
+msgid "Settings"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:77
+msgid "Setup"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:78
+msgid "General"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:79
+msgid "Restrictions"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:80
+#: src/Admin/SetupWizard.php:324
+msgid "Dealer list"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:81
+msgid "Grok (optional)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:87
+#: src/Admin/SetupWizard.php:391
+msgid "— Select —"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:89
+#: src/Admin/SetupWizard.php:321
+#: src/Admin/SetupWizard.php:390
+msgid "Your shop"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:90
+#: src/Admin/SetupWizard.php:397
+msgid "Shop name"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:90
+msgid "Used in customer notes. Defaults to the site title."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:91
+#: src/Admin/SetupWizard.php:398
+msgid "Home state"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:91
+msgid "The state your licensed premises is in. In-store pickup is offered only when this is set."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:92
+#: src/Admin/SetupWizard.php:399
+msgid "City"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:93
+#: src/Admin/SetupWizard.php:400
+msgid "ZIP"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:93
+msgid "Used for ZIP-prefix restriction rules on pickup orders."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:94
+#: src/Admin/SetupWizard.php:401
+msgid "Your FFL number"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:94
+msgid "Optional. Hidden from dealer search and refused as a ship-to dealer (customers choose pickup instead)."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:95
+#: src/Admin/SetupWizard.php:402
+msgid "Dealer documents email"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:95
+msgid "Where receiving dealers send their FFL / SOT copies. Shown to customers on dealer orders."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:97
+msgid "Pickup and residency"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:98
+msgid "Offer in-store pickup / transfer"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:99
+msgid "Allow out-of-state buyers to pick up rifles and shotguns"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:99
+msgid "Off by default. Handguns, receivers, other firearms and NFA items are always home-state residents only for pickup; out-of-state buyers must ship to a dealer."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:101
+msgid "Transfer fees"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:102
+#: src/Admin/SetupWizard.php:413
+#: src/Orders/ListColumn.php:121
+msgid "In-store pickup"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:103
+msgid "Ship to dealer: handgun / receiver / other firearm"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:104
+#: src/Admin/SetupWizard.php:417
+msgid "Ship to dealer: rifle / shotgun"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:105
+#: src/Admin/SetupWizard.php:418
+msgid "Ship to dealer: NFA item"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:108
+msgid "Multiple items"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:111
+#: src/Admin/SetupWizard.php:422
+msgid "Charge the highest fee once"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:112
+#: src/Admin/SetupWizard.php:422
+msgid "Charge per item"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:117
+#: src/Admin/SetupWizard.php:426
+msgid "Show the fee as"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:118
+msgid "A separate fee line keeps the transfer fee apart from shipping in totals, emails and reports. The pickup / ship-to-dealer choice then shows as free."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:120
+msgid "The price of the pickup / ship-to-dealer choice"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:121
+msgid "A separate fee line in the totals"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:124
+msgid "Fee line label"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:124
+msgid "Used when the fee is a separate line."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:125
+msgid "Pickup rate label"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:126
+msgid "Ship-to-dealer rate label"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:128
+msgid "Checkout copy"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:129
+msgid "Eligibility statement"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:129
+msgid "Required checkbox on every FFL order. Write it for your shop."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:130
+msgid "NFA acknowledgement"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:130
+msgid "Required checkbox when the cart has an NFA item."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:131
+msgid "NFA pickup checklist"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:131
+msgid "Your own checklist, shown on NFA in-store pickup orders. Draft one on the Grok tab if you like."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:132
+msgid "Show FFL / NFA badges in the catalog"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:134
+msgid "Data"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:135
+msgid "Delete product and order transfer data when the plugin is deleted"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:135
+msgid "Settings and dealer tables are always removed. Leave this off to keep order records."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:148
+msgid "Run setup wizard"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:149
+#: src/Admin/SetupWizard.php:328
+msgid "Not legal advice."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:149
+#: src/Admin/SetupWizard.php:328
+msgid "This plugin applies the settings and rules you configure. You, the licensed dealer, are responsible for compliance with federal, state and local law."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:199
+msgid "Enabled"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:245
+msgid "Verify with counsel. You, the dealer, are responsible."
+msgstr ""
+
+#. translators: %s: date.
+#: src/Admin/SettingsPage.php:248
+#, php-format
+msgid "This plugin ships no legal rules. The optional example table (written %s) uses a fake state code \"ZZ\" and shows the format only. State and local laws change; review every rule you add with your compliance counsel and record the review date below."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:254
+msgid "Enforce restriction rules"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:254
+msgid "Blocks the cart and checkout (server side) and hides payment methods while a rule matches."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:255
+msgid "Rules last reviewed with counsel"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:257
+msgid "Any item"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:258
+#: src/Admin/SettingsPage.php:312
+msgid "Rules"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:258
+msgid "A rule blocks the listed product classes when the destination (where the item is delivered: the address, the receiving dealer, or your shop for pickup) and/or the buyer's state of residence matches. ZIP prefixes narrow a rule to localities (destination only). Add rules from code with the ffl_sot_restriction_rules filter."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:259
+msgid "ID"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:259
+msgid "Classes"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:259
+msgid "States / ZIP prefixes"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:259
+msgid "Applies to"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:259
+msgid "Message and source"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:264
+msgid "+ Add rule"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:268
+msgid "Import / export JSON"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:268
+msgid "Paste a JSON array to replace the table, or copy the current rules."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:269
+msgid "Save rules"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:269
+msgid "Replace the table with the labeled EXAMPLE rules (fake state ZZ)?"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:269
+msgid "Load EXAMPLE rules"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:279
+msgid "Capacity over"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:285
+msgid "ZIP prefixes"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:288
+msgid "Destination"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:289
+msgid "Residence"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:290
+msgid "Either"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:298
+msgid "none checked = all"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:299
+msgid "Shown to the buyer"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:299
+msgid "Source / note for staff"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:300
+msgid "Remove rule"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:307
+msgid "Recent blocked checkouts"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:307
+msgid "Anonymous: rule ids, products, states, first three ZIP digits and fulfillment only. Last 50."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:309
+msgid "Nothing blocked yet."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:312
+msgid "When"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:312
+#: src/Admin/SetupWizard.php:446
+msgid "Products"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:312
+msgid "Context"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:312
+msgid "Explanation"
+msgstr ""
+
+#. translators: 1: destination, 2: zip3, 3: residence, 4: fulfillment.
+#: src/Admin/SettingsPage.php:320
+#, php-format
+msgid "to %1$s %2$s · resides %3$s · %4$s"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:334
+msgid "Explain again"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:334
+msgid "Explain with Grok"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:345
+msgid "ATF FFL list"
+msgstr ""
+
+#. translators: 1: month, 2: rows, 3: geocoded, 4: zips, 5: date.
+#: src/Admin/SettingsPage.php:350
+#, php-format
+msgid "List month: %1$s · %2$s dealers (%3$s geocoded) · %4$s ZIP centroids · imported %5$s"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:359
+msgid "No list imported. Until you import one, customers enter their dealer by hand."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:361
+msgid "Importing a dealer list is optional and off until you upload the public files yourself. The plugin does not contact ATF or the Census Bureau automatically. Download the monthly \"complete list of FFLs\" from ATF and the Census ZCTA gazetteer, then import them here or with WP-CLI: wp ffl-sot import --ffl=<file> --zcta=<file>. The current list is only replaced when the new one has at least the minimum number of rows. See the plugin readme for terms and privacy links."
+msgstr ""
+
+#. translators: 1: ATF listings URL, 2: DOJ privacy URL, 3: DOJ terms URL, 4: Census gazetteer URL, 5: Census privacy URL, 6: Census policies URL.
+#: src/Admin/SettingsPage.php:365
+#, php-format
+msgid "ATF listings: %1$s. DOJ privacy policy: %2$s. DOJ website policies: %3$s. Census gazetteer: %4$s. Census privacy policy: %5$s. Census website policies: %6$s."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:384
+msgid "Dealer list (.csv / .txt)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:384
+msgid "The ATF \"complete list of FFLs\" file, or your own CSV with a header row: license, name, city, state, zip (street and phone optional). The license column needs the full 15-character FFL number."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:385
+msgid "Census ZCTA gazetteer (.txt)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:385
+msgid "Needed on the first import; optional afterwards."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:386
+msgid "Minimum rows"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:386
+msgid "Safety check for the monthly ATF list: a file with fewer valid rows never replaces the current list."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:386
+msgid "This is my own short list: skip the minimum-row check for this import"
+msgstr ""
+
+#. translators: %s: max upload size.
+#: src/Admin/SettingsPage.php:388
+#, php-format
+msgid "Max upload size on this server: %s. The full ATF list is large; use WP-CLI if the upload is refused."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:389
+msgid "Import"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:395
+#: src/Admin/SettingsPage.php:512
+#: src/Admin/SetupWizard.php:98
+#: src/Admin/SetupWizard.php:501
+#: src/Grok/CopyDrafts.php:67
+#: src/Grok/CopyDrafts.php:89
+#: src/Grok/Explain.php:77
+#: src/Grok/Explain.php:140
+#: src/Grok/FlagSuggestions.php:91
+#: src/Grok/FlagSuggestions.php:154
+msgid "Not allowed."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:406
+msgid "Choose the ATF FFL list file."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:421
+msgid "Optional tools that call the xAI Grok API with your own API key. Off by default. They only run when an admin clicks a button, never at checkout, and every result is a draft or suggestion you approve."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:422
+msgid "Requests ask xAI not to store responses (store: false)."
+msgstr ""
+
+#. translators: 1: terms URL, 2: privacy URL.
+#: src/Admin/SettingsPage.php:426
+#, php-format
+msgid "xAI Terms of Service: %1$s. Privacy Policy: %2$s."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:440
+msgid "Enable Grok tools"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:441
+msgid "xAI API key"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:441
+msgid "Saved — leave blank to keep"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:443
+msgid "Remove saved key"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:445
+msgid "Stored in the database (not autoloaded) and never shown again. Create one at console.x.ai."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:446
+msgid "Model"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:446
+msgid "Default grok-4.7."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:447
+msgid "Daily request limit"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:447
+msgid "Hard cap on API calls per day from this site."
+msgstr ""
+
+#. translators: 1: used, 2: limit.
+#: src/Admin/SettingsPage.php:453
+#: src/Grok/FlagSuggestions.php:240
+#, php-format
+msgid "%1$d of %2$d requests used today."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:454
+msgid "Tools"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:455
+msgid "Bulk product flag suggestions"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:455
+msgid "proposed class, confidence and reason per product; approve or dismiss."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:456
+msgid "Explain a blocked checkout"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:456
+msgid "and \"Explain transfer checks\" on each FFL order (private order note)."
+msgstr ""
+
+#. translators: %s: state code.
+#: src/Admin/SettingsPage.php:475
+#, php-format
+msgid "\"%s\" is not a US state code. Home state was not set."
+msgstr ""
+
+#. translators: %s: ZIP typed.
+#: src/Admin/SettingsPage.php:481
+#, php-format
+msgid "\"%s\" is not a 5-digit ZIP code. It was saved as typed; ZIP-prefix rules may not match pickup orders."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:486
+msgid "Your FFL number should be the full 15 characters (X-XX-XXX-XX-XX-XXXXX). It was saved as typed, and it is matched on the first 3 and last 5 characters only."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:488
+msgid "Your FFL number does not look like an ATF license number. Check it."
+msgstr ""
+
+#. translators: %s: email typed.
+#: src/Admin/SettingsPage.php:494
+#, php-format
+msgid "\"%s\" is not a valid email address, so the dealer documents email was left empty."
+msgstr ""
+
+#. translators: %s: the value typed.
+#: src/Admin/SettingsPage.php:532
+#: src/Admin/SetupWizard.php:532
+#, php-format
+msgid "A fee of \"%s\" is not a positive amount and was saved as 0."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:536
+msgid "Pickup stays off until you set your home state."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:540
+msgid "The eligibility statement cannot be empty, so the default text was restored."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:544
+msgid "The NFA acknowledgement cannot be empty, so the default text was restored."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:552
+msgid "Settings saved, with notes:"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:554
+#: src/Admin/SettingsPage.php:587
+msgid "Settings saved."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:571
+msgid "Saved the valid rules. These rows were skipped:"
+msgstr ""
+
+#. translators: %d: count.
+#: src/Admin/SettingsPage.php:574
+#, php-format
+msgid "Saved %d rules."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:42
+#: src/Admin/SetupWizard.php:327
+msgid "FFL/SOT Checkout setup"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:42
+msgid "FFL/SOT setup"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:93
+msgid "FFL/SOT Checkout is active."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:93
+msgid "Set your home state, transfer fees and product classes before you take firearm orders. It takes about five minutes."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:93
+msgid "Run setup"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:93
+msgid "Dismiss"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:236
+msgid "Home state is set. In-store pickup can be offered to residents."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:237
+msgid "Set your home state. Pickup is never offered until it is set."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:238
+msgid "Your own FFL number is set and hidden from the dealer finder."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:239
+msgid "Optional: add your own FFL number so customers cannot pick your shop as a ship-to dealer."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:240
+msgid "Your FFL number does not look like a 15-character license (X-XX-XXX-XX-XX-XXXXX)."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:241
+msgid "Dealer documents email is set."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:242
+msgid "Add the email address where receiving dealers send their FFL copies."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:243
+msgid "In-store pickup is on."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:244
+msgid "In-store pickup is off. Firearms can only ship to a dealer."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:245
+msgid "Pickup is switched on but stays hidden until you set your home state."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:246
+msgid "Transfer fees are set."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:247
+msgid "All transfer fees are $0. That is fine if transfers are free; otherwise set them."
+msgstr ""
+
+#. translators: %d: number of products.
+#: src/Admin/SetupWizard.php:249
+#, php-format
+msgid "%d product needs an FFL transfer."
+msgid_plural "%d products need an FFL transfer."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/SetupWizard.php:250
+msgid "No product is flagged as a firearm or NFA item yet. Give your categories a class, or use the FFL / NFA tab on each product."
+msgstr ""
+
+#. translators: %d: number of products.
+#: src/Admin/SetupWizard.php:252
+#, php-format
+msgid "%d firearm or NFA products are marked virtual or downloadable, so WooCommerce skips shipping and the transfer choice. Untick Virtual on them."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:253
+msgid "WooCommerce shipping is disabled. FFL items need shipping enabled to show the pickup and ship-to-dealer choices (WooCommerce → Settings → General → Shipping location(s))."
+msgstr ""
+
+#. translators: %s: number of dealers.
+#: src/Admin/SetupWizard.php:255
+#, php-format
+msgid "Dealer finder is ready (%s dealers)."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:256
+msgid "Optional: import a dealer list so customers can search by ZIP. Until then they type their dealer in by hand."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:257
+msgid "Restriction rules are on and have a review date."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:258
+msgid "Restriction rules are off. Add your own rules if you need them."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:259
+msgid "The labeled EXAMPLE rules are being enforced. Replace them with your own rules (they use the fake state ZZ)."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:260
+msgid "Restriction enforcement is on, but the table is empty."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:261
+msgid "Restriction rules are on, but no counsel review date is recorded."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:262
+msgid "A payment method is enabled."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:263
+msgid "No payment method is enabled. Turn one on to take orders (Cash on delivery works for a test)."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:264
+msgid "The WooCommerce checkout page has neither the Checkout block nor the [woocommerce_checkout] shortcode."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:279
+msgid "Setup checklist"
+msgstr ""
+
+#. translators: 1: done count, 2: to-do count, 3: warning count.
+#: src/Admin/SetupWizard.php:283
+#, php-format
+msgid "%1$d done · %2$d to do · %3$d to review"
+msgstr ""
+
+#. translators: %s: block or classic.
+#: src/Admin/SetupWizard.php:291
+#, php-format
+msgid "Checkout type: %s"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:292
+msgid "block"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:292
+msgid "classic shortcode"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:292
+msgid "not found"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:299
+msgid "Fix"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:303
+msgid "Run the setup wizard"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:304
+msgid "Before going live, place one test order of each kind (accessory only, in-store pickup, ship to dealer, NFA) with a test payment method such as Cash on delivery."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:322
+msgid "Pickup and fees"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:323
+#: src/Admin/SetupWizard.php:440
+msgid "Product classes"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:325
+msgid "Done"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:352
+msgid "Save and continue"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:353
+msgid "Skip this step"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:355
+msgid "Exit to all settings"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:390
+msgid "Empty fields are filled in from your WooCommerce store address. Check them."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:397
+msgid "Used in customer transfer notes."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:398
+msgid "The state your licensed premises is in. Pickup is offered only to residents of this state for handguns, receivers and NFA items."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:400
+msgid "Used by ZIP-prefix restriction rules on pickup orders."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:401
+msgid "Optional. Hidden from the dealer finder and refused as a ship-to dealer."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:402
+msgid "Receiving dealers send their FFL (and SOT) copies here. Shown to customers on ship-to-dealer orders."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:412
+msgid "Pickup and transfer fees"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:412
+msgid "Firearms and NFA items get their own shipment with two choices: in-store pickup and ship to the customer's dealer. Other items keep your normal shipping rates."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:413
+msgid "Offer in-store pickup / transfer at my shop"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:414
+msgid "Out-of-state long guns"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:414
+msgid "Let out-of-state buyers pick up rifles and shotguns"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:414
+msgid "Off by default. Handguns, receivers and NFA items are always home-state residents only for pickup."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:415
+msgid "Pickup fee"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:416
+msgid "Ship to dealer: handgun / receiver"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:421
+msgid "Several FFL items"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:427
+msgid "The price of the pickup / ship-to-dealer choice (default)"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:427
+msgid "A separate \"FFL transfer fee\" line in the totals"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:428
+msgid "Fees are only what you charge. The customer's receiving dealer may charge their own transfer fee."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:440
+msgid "The class decides which checkout fields, pickup rules, fees and restriction rules apply. Give each category a class; products inherit it unless the product sets its own on its FFL / NFA tab."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:441
+msgid "The suggestions come only from the category name. Check every one before you save."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:441
+msgid "Use the suggestions for empty rows"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:443
+msgid "No product categories yet. You can set a class on each product instead."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:446
+msgid "Category"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:446
+msgid "Class"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:446
+msgid "Suggestion"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:453
+#: src/Products.php:276
+msgid "— None —"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:462
+msgid "Dealer list (optional)"
+msgstr ""
+
+#. translators: %s: dealer count.
+#: src/Admin/SetupWizard.php:465
+#, php-format
+msgid "A dealer list is imported (%s dealers)."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:467
+msgid "The dealer finder lets customers search for their receiving dealer by ZIP. Without a list they type the dealer in by hand, which always works."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:468
+msgid "Full list: the public ATF \"complete list of FFLs\" (monthly) plus the Census ZCTA gazetteer for ZIP locations."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:469
+msgid "Short list: a CSV you make yourself with the columns license, name, city, state, zip (street and phone optional), for example the dealers you work with most."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:470
+msgid "Open the dealer list import"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:481
+msgid "You are set up"
+msgstr ""
+
+#: src/Admin/SetupWizard.php:481
+msgid "Here is what is left. You can come back to this checklist any time from the Setup tab."
+msgstr ""
+
+#: src/Admin/SetupWizard.php:519
+msgid "No home state yet: in-store pickup stays off until you set it."
+msgstr ""
+
+#. translators: %d: number of categories.
+#: src/Admin/SetupWizard.php:552
+#, php-format
+msgid "Updated %d category."
+msgid_plural "Updated %d categories."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/SetupWizard.php:555
+msgid "Saved, with notes:"
+msgstr ""
+
+#: src/Checkout/Fields.php:91
+#: src/Checkout/Fields.php:152
+msgid "State of residence"
+msgstr ""
+
+#: src/Checkout/Fields.php:100
+#: src/Checkout/Fields.php:160
+msgid "Receiving dealer name"
+msgstr ""
+
+#: src/Checkout/Fields.php:101
+#: src/Checkout/Fields.php:161
+msgid "Dealer FFL number"
+msgstr ""
+
+#: src/Checkout/Fields.php:102
+#: src/Checkout/Fields.php:162
+msgid "Dealer city, state"
+msgstr ""
+
+#: src/Checkout/Fields.php:103
+#: src/Checkout/Fields.php:163
+msgid "Dealer phone"
+msgstr ""
+
+#: src/Checkout/Fields.php:147
+msgid "Firearm / NFA transfer"
+msgstr ""
+
+#: src/Checkout/Fields.php:154
+msgid "Select…"
+msgstr ""
+
+#: src/Checkout/Fields.php:263
+msgid "Find your receiving dealer"
+msgstr ""
+
+#: src/Checkout/Fields.php:264
+msgid "ZIP code"
+msgstr ""
+
+#: src/Checkout/Fields.php:265
+msgid "Within"
+msgstr ""
+
+#: src/Checkout/Fields.php:266
+msgid "Find dealers"
+msgstr ""
+
+#: src/Checkout/Fields.php:267
+msgid "Searching…"
+msgstr ""
+
+#: src/Checkout/Fields.php:268
+msgid "Select"
+msgstr ""
+
+#: src/Checkout/Fields.php:269
+msgid "Selected"
+msgstr ""
+
+#: src/Checkout/Fields.php:270
+msgid "Change dealer"
+msgstr ""
+
+#: src/Checkout/Fields.php:271
+msgid "Can't find your dealer? Enter their details in the dealer fields."
+msgstr ""
+
+#: src/Checkout/Fields.php:272
+msgid "Enter a 5-digit ZIP code."
+msgstr ""
+
+#: src/Checkout/Fields.php:273
+msgid "Search failed. You can still enter your dealer by hand."
+msgstr ""
+
+#: src/Checkout/Fields.php:274
+msgid "The dealer finder is not available right now. Enter your dealer by hand."
+msgstr ""
+
+#. translators: 1: result count, 2: radius in miles.
+#: src/Checkout/Fields.php:276
+#, php-format
+msgid "%1$s dealers within %2$s miles, closest first."
+msgstr ""
+
+#. translators: %s: radius in miles.
+#: src/Checkout/Fields.php:278
+#, php-format
+msgid "1 dealer within %s miles."
+msgstr ""
+
+#. translators: %s: radius in miles.
+#: src/Checkout/Fields.php:280
+#, php-format
+msgid "No dealers found within %s miles. Try a wider radius."
+msgstr ""
+
+#: src/Checkout/Fields.php:281
+msgid "NFA item: your dealer must have Special Occupational Tax (SOT) status. SOT status is not on the ATF list, so it is confirmed with the dealer before we ship."
+msgstr ""
+
+#: src/Checkout/Fields.php:282
+msgid "SOT status is not on the ATF list"
+msgstr ""
+
+#. translators: %s: month and year.
+#: src/Checkout/Fields.php:284
+#, php-format
+msgid "Source: ATF Federal Firearms Licensee list, %s."
+msgstr ""
+
+#: src/Checkout/Fields.php:285
+msgid "mi"
+msgstr ""
+
+#: src/Checkout/Validator.php:41
+msgid "Select your state of residence."
+msgstr ""
+
+#: src/Checkout/Validator.php:42
+msgid "Confirm the age and eligibility statement."
+msgstr ""
+
+#: src/Checkout/Validator.php:43
+msgid "Confirm that you understand the NFA transfer requirements."
+msgstr ""
+
+#: src/Checkout/Validator.php:44
+msgid "Choose in-store pickup or shipping to your dealer for the FFL items in your cart."
+msgstr ""
+
+#: src/Checkout/Validator.php:45
+msgid "Choose your receiving dealer, or enter their name, FFL number and city/state."
+msgstr ""
+
+#: src/Checkout/Validator.php:46
+msgid "Enter the dealer's full FFL number (for example 1-23-456-01-2A-12345)."
+msgstr ""
+
+#: src/Checkout/Validator.php:68
+msgid "That is our own license. To collect at our shop, choose in-store pickup instead."
+msgstr ""
+
+#. translators: %s: state name.
+#: src/Checkout/Validator.php:97
+#, php-format
+msgid "In-store pickup of these items is only available to %s residents. Choose shipping to a licensed dealer in your state instead."
+msgstr ""
+
+#: src/Checkout/Validator.php:99
+msgid "In-store pickup is not available for these items. Choose shipping to your dealer."
+msgstr ""
+
+#: src/Checkout/Validator.php:200
+msgid "FFL/SOT Checkout: order failed the server-side transfer check."
+msgstr ""
+
+#: src/Dealers/Rest.php:63
+msgid "The dealer list has not been imported yet."
+msgstr ""
+
+#: src/Dealers/Rest.php:66
+msgid "Too many searches. Try again in a few minutes."
+msgstr ""
+
+#: src/Dealers/Rest.php:70
+msgid "We could not find that ZIP code."
+msgstr ""
+
+#: src/Grok/Client.php:70
+msgid "Grok tools are turned off or no API key is set."
+msgstr ""
+
+#: src/Grok/Client.php:74
+msgid "Daily Grok request limit reached. Raise it in settings or try tomorrow."
+msgstr ""
+
+#. translators: 1: HTTP status, 2: error message.
+#: src/Grok/Client.php:106
+#, php-format
+msgid "xAI API error %1$d. %2$s"
+msgstr ""
+
+#: src/Grok/Client.php:110
+msgid "The model returned no text."
+msgstr ""
+
+#: src/Grok/Client.php:122
+msgid "Grok output is a draft for you to review. It is not legal advice and can be wrong. Only product text and rule data are sent to xAI; customer names, addresses, emails and license numbers are never sent."
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:100
+msgid "Draft your NFA checklist and customer FAQ"
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:104
+msgid "Saved as the NFA checklist shown on NFA pickup orders."
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:107
+msgid "NFA (Form 4) customer checklist"
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:107
+msgid "Customer FAQ"
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:113
+msgid "Your notes for the draft (optional; no customer details):"
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:113
+msgid "e.g. we take fingerprints in store by appointment; we text when approvals arrive"
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:114
+msgid "Regenerate draft"
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:114
+msgid "Generate draft"
+msgstr ""
+
+#. translators: 1: model, 2: date.
+#: src/Grok/CopyDrafts.php:120
+#, php-format
+msgid "Draft from %1$s, %2$s. Edit before using."
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:125
+msgid "Use as NFA checklist (after my edits)"
+msgstr ""
+
+#: src/Grok/CopyDrafts.php:127
+msgid "Copy into a page once you have reviewed it."
+msgstr ""
+
+#: src/Grok/Explain.php:146
+msgid "Order not found."
+msgstr ""
+
+#. translators: 1: model, 2: text.
+#: src/Grok/Explain.php:152
+#, php-format
+msgid ""
+"Grok explanation (%1$s, draft for staff review, not legal advice):\n"
+"%2$s"
+msgstr ""
+
+#. translators: %s: error.
+#: src/Grok/Explain.php:155
+#, php-format
+msgid "Grok explanation failed: %s"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:38
+#: src/Grok/FlagSuggestions.php:195
+msgid "FFL flag suggestions"
+msgstr ""
+
+#. translators: 1: suggestions, 2: products sent.
+#: src/Grok/FlagSuggestions.php:203
+#, php-format
+msgid "Grok returned %1$d suggestions for %2$d products. Nothing has changed yet: review and approve below."
+msgstr ""
+
+#. translators: %d: count.
+#: src/Grok/FlagSuggestions.php:206
+#, php-format
+msgid "Applied %d approved suggestions."
+msgstr ""
+
+#. translators: %d: count.
+#: src/Grok/FlagSuggestions.php:209
+#, php-format
+msgid "Dismissed %d suggestions."
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:211
+msgid "No products left to analyze for that selection."
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:214
+msgid "The request failed."
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:219
+msgid "Grok tools are off. Turn them on and add your own xAI API key under WooCommerce → FFL/SOT Checkout → Grok."
+msgstr ""
+
+#. translators: %d: batch size.
+#: src/Grok/FlagSuggestions.php:226
+#, php-format
+msgid "Send the next %d products to Grok for a suggested compliance class."
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:227
+msgid "Only products with no class (on the product or its category)"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:227
+msgid "All products (second opinion)"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:233
+msgid "Any category"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:238
+msgid "Suggest flags"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:245
+msgid "No pending suggestions."
+msgstr ""
+
+#. translators: %d: percent.
+#: src/Grok/FlagSuggestions.php:252
+#, php-format
+msgid "Rows under %d%% confidence start unchecked. You can change the class before approving."
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:253
+msgid "Product"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:253
+msgid "Current"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:253
+msgid "Suggested class"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:253
+msgid "Confidence"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:253
+msgid "Reason"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:267
+#: src/Products.php:236
+msgid "Not regulated"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:273
+msgid "Approve selected"
+msgstr ""
+
+#: src/Grok/FlagSuggestions.php:273
+msgid "Dismiss selected"
+msgstr ""
+
+#: src/Orders/AdminBox.php:33
+#: src/Orders/Customer.php:188
+#: src/Orders/Customer.php:191
+msgid "FFL / SOT transfer"
+msgstr ""
+
+#: src/Orders/AdminBox.php:44
+msgid "No FFL items on this order."
+msgstr ""
+
+#: src/Orders/AdminBox.php:55
+msgid "Fulfillment:"
+msgstr ""
+
+#: src/Orders/AdminBox.php:55
+msgid "In-store pickup / transfer"
+msgstr ""
+
+#: src/Orders/AdminBox.php:55
+msgid "Ship to receiving dealer"
+msgstr ""
+
+#: src/Orders/AdminBox.php:57
+msgid "State of residence:"
+msgstr ""
+
+#: src/Orders/AdminBox.php:61
+msgid "Receiving dealer (as entered)"
+msgstr ""
+
+#. translators: 1: list month, 2: license type.
+#: src/Orders/AdminBox.php:65
+#, php-format
+msgid "Matched on the ATF list (%1$s), type %2$s:"
+msgstr ""
+
+#. translators: %s: license type.
+#: src/Orders/AdminBox.php:67
+#, php-format
+msgid "Matched on your imported dealer list, type %s:"
+msgstr ""
+
+#: src/Orders/AdminBox.php:71
+msgid "Not matched on the imported ATF list. Verify the license before shipping."
+msgstr ""
+
+#. translators: 1: order number, 2: date.
+#: src/Orders/AdminBox.php:80
+#, php-format
+msgid "You already have this dealer's FFL copy on file (marked on order #%1$s, %2$s). Tick the box below if it is still current."
+msgstr ""
+
+#: src/Orders/AdminBox.php:86
+msgid "Verify with ATF FFL eZ Check"
+msgstr ""
+
+#: src/Orders/AdminBox.php:88
+msgid "SOT status is not on the ATF list. Confirm the dealer's SOT before shipping an NFA item."
+msgstr ""
+
+#: src/Orders/AdminBox.php:90
+msgid "Copy of dealer FFL on file"
+msgstr ""
+
+#: src/Orders/AdminBox.php:92
+msgid "Dealer SOT confirmed / on file"
+msgstr ""
+
+#: src/Orders/AdminBox.php:97
+msgid "Transfer status (shown to the customer)"
+msgstr ""
+
+#: src/Orders/AdminBox.php:101
+msgid "Email the customer when the transfer status changes"
+msgstr ""
+
+#: src/Orders/AdminBox.php:111
+msgid "The expiration code in this license number is not valid (expected a digit and a letter A–M without I). Check the number."
+msgstr ""
+
+#. translators: %s: month and year.
+#: src/Orders/AdminBox.php:118
+#, php-format
+msgid "License number says it expired on the 1st of %s. Ask the dealer for a current license or a renewal letter before you ship."
+msgstr ""
+
+#. translators: 1: month and year, 2: days.
+#: src/Orders/AdminBox.php:121
+#, php-format
+msgid "License number says it expires on the 1st of %1$s (in %2$d days)."
+msgstr ""
+
+#. translators: %s: month and year.
+#: src/Orders/AdminBox.php:124
+#, php-format
+msgid "License number says it expires on the 1st of %s."
+msgstr ""
+
+#. translators: 1: date/time, 2: rule count.
+#: src/Orders/AdminBox.php:134
+#, php-format
+msgid "Server-side checks passed at checkout on %1$s (%2$d restriction rules active)."
+msgstr ""
+
+#: src/Orders/AdminBox.php:142
+msgid "Explain transfer checks with Grok (private note)"
+msgstr ""
+
+#. translators: %s: status label.
+#: src/Orders/AdminBox.php:178
+#, php-format
+msgid "Transfer status: %s"
+msgstr ""
+
+#. translators: %s: dealer name.
+#: src/Orders/Customer.php:53
+#, php-format
+msgid "Your firearm items will ship to %s, your receiving dealer. You will complete the transfer paperwork and any background check with them."
+msgstr ""
+
+#: src/Orders/Customer.php:53
+msgid "Your firearm items will ship to your receiving dealer. You will complete the transfer paperwork and any background check with them."
+msgstr ""
+
+#. translators: %s: email address.
+#: src/Orders/Customer.php:56
+#, php-format
+msgid "Please ask your dealer to email a copy of their FFL and proof of SOT status to %s. We ship once both are on file."
+msgstr ""
+
+#. translators: %s: email address.
+#: src/Orders/Customer.php:58
+#, php-format
+msgid "Please ask your dealer to email a copy of their FFL to %s. We ship once it is on file."
+msgstr ""
+
+#: src/Orders/Customer.php:61
+msgid "We will contact your dealer for a copy of their license before shipping."
+msgstr ""
+
+#: src/Orders/Customer.php:64
+msgid "NFA items stay with the dealer until ATF approves the transfer. We will keep you updated."
+msgstr ""
+
+#. translators: %s: shop name.
+#: src/Orders/Customer.php:68
+#, php-format
+msgid "Your firearm items will be held at %s for in-store transfer. We will contact you when they are ready. Bring a valid government-issued photo ID."
+msgstr ""
+
+#: src/Orders/Customer.php:70
+msgid "NFA items cannot be released until ATF approves the transfer. We will walk you through each step."
+msgstr ""
+
+#: src/Orders/Customer.php:99
+#: src/Orders/Customer.php:127
+#: src/Orders/Customer.php:130
+msgid "About your transfer"
+msgstr ""
+
+#: src/Orders/Customer.php:105
+msgid "Your NFA checklist"
+msgstr ""
+
+#: src/Orders/Customer.php:149
+msgid "Fulfillment: in-store pickup / transfer"
+msgstr ""
+
+#: src/Orders/Customer.php:149
+msgid "Fulfillment: ship to receiving dealer"
+msgstr ""
+
+#: src/Orders/Customer.php:149
+#: src/Products.php:205
+msgid "NFA item"
+msgstr ""
+
+#. translators: %s: state name.
+#: src/Orders/Customer.php:152
+#, php-format
+msgid "State of residence: %s"
+msgstr ""
+
+#. translators: 1: dealer name, 2: license, 3: city.
+#: src/Orders/Customer.php:157
+#, php-format
+msgid "Receiving dealer: %1$s, FFL %2$s, %3$s"
+msgstr ""
+
+#: src/Orders/Customer.php:158
+msgid "Matched on the imported ATF list."
+msgstr ""
+
+#: src/Orders/Customer.php:158
+msgid "Not matched on the imported ATF list: verify the license before shipping."
+msgstr ""
+
+#: src/Orders/Customer.php:161
+msgid "The license number shows an expired license."
+msgstr ""
+
+#: src/Orders/Customer.php:163
+msgid "You already have this dealer's FFL copy on file."
+msgstr ""
+
+#: src/Orders/Customer.php:163
+msgid "FFL copy needed before shipping."
+msgstr ""
+
+#: src/Orders/Customer.php:165
+msgid "SOT status is not on the ATF list: confirm it with the dealer."
+msgstr ""
+
+#: src/Orders/Customer.php:216
+#: src/Orders/Customer.php:219
+msgid "Transfer status"
+msgstr ""
+
+#: src/Orders/Customer.php:232
+msgid "You have no firearm transfers in progress."
+msgstr ""
+
+#. translators: %s: order number.
+#: src/Orders/Customer.php:241
+#, php-format
+msgid "Order #%s"
+msgstr ""
+
+#: src/Orders/ListColumn.php:38
+#: src/Orders/ListColumn.php:42
+msgid "Transfer"
+msgstr ""
+
+#: src/Orders/ListColumn.php:83
+msgid "FFL copy"
+msgstr ""
+
+#: src/Orders/ListColumn.php:86
+msgid "SOT"
+msgstr ""
+
+#: src/Orders/ListColumn.php:91
+msgid "Pickup"
+msgstr ""
+
+#: src/Orders/ListColumn.php:91
+msgid "Ship to dealer"
+msgstr ""
+
+#: src/Orders/ListColumn.php:103
+#: src/Products.php:315
+#: src/Products.php:382
+msgid "NFA"
+msgstr ""
+
+#: src/Orders/ListColumn.php:103
+#: src/Products.php:317
+msgid "FFL"
+msgstr ""
+
+#. translators: %s: list of missing documents.
+#: src/Orders/ListColumn.php:110
+#, php-format
+msgid "Needs: %s"
+msgstr ""
+
+#: src/Orders/ListColumn.php:117
+msgid "All orders (transfer)"
+msgstr ""
+
+#: src/Orders/ListColumn.php:118
+msgid "FFL transfer orders"
+msgstr ""
+
+#: src/Orders/ListColumn.php:119
+msgid "NFA orders"
+msgstr ""
+
+#: src/Orders/ListColumn.php:120
+msgid "Ship to dealer, FFL copy needed"
+msgstr ""
+
+#: src/Orders/Meta.php:32
+msgid "Order received"
+msgstr ""
+
+#: src/Orders/Meta.php:35
+msgid "Receiving dealer confirmed"
+msgstr ""
+
+#: src/Orders/Meta.php:38
+msgid "Transfer application submitted"
+msgstr ""
+
+#: src/Orders/Meta.php:39
+msgid "Transfer approved"
+msgstr ""
+
+#: src/Orders/Meta.php:42
+msgid "Shipped to your dealer"
+msgstr ""
+
+#: src/Orders/Meta.php:43
+msgid "Delivered to your dealer"
+msgstr ""
+
+#: src/Orders/Meta.php:45
+msgid "Ready for in-store transfer"
+msgstr ""
+
+#: src/Orders/Meta.php:46
+msgid "Transferred"
+msgstr ""
+
+#: src/Plugin.php:57
+msgid "FFL/SOT Checkout stores transfer details you and your customers enter (state of residence, eligibility acknowledgements, and receiving-dealer name, license number, city and phone) on the WooCommerce order. Product compliance flags and your restriction rules are stored in your WordPress database. An optional anonymous block log records rule IDs, product IDs and classes, states, the first three ZIP digits and fulfillment type — not customer names, emails or full addresses."
+msgstr ""
+
+#: src/Plugin.php:58
+msgid "Optional Grok tools are off by default. If a shop administrator enables them, enters their own xAI API key and clicks a tool, the plugin sends product names, categories, blocked-cart summaries or shop settings (after redaction) to the xAI API. Customer names, addresses, emails, phone numbers and license numbers are never sent. Nothing is sent at checkout or on a schedule."
+msgstr ""
+
+#: src/Plugin.php:59
+msgid "The dealer finder does not contact ATF or the Census Bureau by itself. A shop administrator may optionally download the public ATF Federal Firearms Listings file and the Census ZCTA gazetteer and import them. Those downloads send only a request for the public files; they do not send customer or order data."
+msgstr ""
+
+#: src/Products.php:57
+msgid "— Not set (use category) —"
+msgstr ""
+
+#: src/Products.php:67
+msgid "Handgun"
+msgstr ""
+
+#: src/Products.php:68
+msgid "Long gun (rifle or shotgun)"
+msgstr ""
+
+#: src/Products.php:69
+msgid "Other firearm (GCA \"firearm\", not a handgun or long gun)"
+msgstr ""
+
+#: src/Products.php:70
+msgid "Frame or receiver"
+msgstr ""
+
+#: src/Products.php:71
+msgid "Suppressor (NFA)"
+msgstr ""
+
+#: src/Products.php:72
+msgid "Short-barreled rifle (NFA)"
+msgstr ""
+
+#: src/Products.php:73
+msgid "Short-barreled shotgun (NFA)"
+msgstr ""
+
+#: src/Products.php:74
+msgid "Any other weapon (NFA)"
+msgstr ""
+
+#: src/Products.php:75
+msgid "Machine gun (NFA)"
+msgstr ""
+
+#: src/Products.php:76
+msgid "Destructive device (NFA)"
+msgstr ""
+
+#: src/Products.php:77
+msgid "Other / unspecified NFA item"
+msgstr ""
+
+#: src/Products.php:78
+msgid "Magazine"
+msgstr ""
+
+#: src/Products.php:79
+msgid "Ammunition"
+msgstr ""
+
+#: src/Products.php:80
+msgid "Accessory / non-regulated"
+msgstr ""
+
+#: src/Products.php:170
+#: src/Products.php:300
+#: src/Products.php:304
+msgid "FFL / NFA"
+msgstr ""
+
+#: src/Products.php:186
+msgid "Compliance class"
+msgstr ""
+
+#: src/Products.php:190
+msgid "Drives checkout fields, pickup rules, restriction rules and transfer fees. Leave unset to inherit from the product category."
+msgstr ""
+
+#: src/Products.php:196
+msgid "FFL transfer required"
+msgstr ""
+
+#: src/Products.php:199
+msgid "Must ship to a licensed dealer or be picked up in store. Implied by firearm and NFA classes."
+msgstr ""
+
+#: src/Products.php:208
+msgid "Suppressor, SBR, SBS, AOW, machine gun or destructive device."
+msgstr ""
+
+#: src/Products.php:214
+msgid "Capacity (rounds)"
+msgstr ""
+
+#: src/Products.php:222
+msgid "Optional. Used only by restriction rules that set capacity_over."
+msgstr ""
+
+#: src/Products.php:228
+msgid "Exempt from rule ids"
+msgstr ""
+
+#: src/Products.php:231
+msgid "Optional, comma separated. Use only after you have confirmed this exact product is exempt."
+msgstr ""
+
+#: src/Products.php:236
+msgid "Effective class"
+msgstr ""
+
+#: src/Products.php:259
+#: src/Products.php:267
+msgid "FFL/SOT compliance class"
+msgstr ""
+
+#: src/Products.php:261
+#: src/Products.php:270
+msgid "Products in this category (and its children) inherit this class unless the product sets its own."
+msgstr ""
+
+#: src/Products.php:325
+#: src/Products.php:358
+msgid "FFL / NFA class"
+msgstr ""
+
+#: src/Products.php:326
+msgid "— No change —"
+msgstr ""
+
+#: src/Products.php:327
+msgid "— Clear (use category) —"
+msgstr ""
+
+#: src/Products.php:384
+msgid "FFL required"
+msgstr ""
+
+#: src/Products.php:400
+msgid "NFA item: ships only to a licensed dealer with Special Occupational Tax (SOT) status, or is held for in-store transfer. It cannot be released until ATF approves the transfer."
+msgstr ""
+
+#: src/Products.php:402
+msgid "FFL transfer required: ships to the licensed dealer of your choice."
+msgstr ""
+
+#. translators: %s: two-letter state code.
+#: src/Products.php:407
+#, php-format
+msgid "In-store pickup is available to %s residents."
+msgstr ""
+
+#: src/Products.php:409
+msgid "In-store pickup is available; if you live in another state, you are responsible for making sure the purchase is legal where you live."
+msgstr ""
+
+#: src/Settings.php:40
+#: src/Shipping/TransferRates.php:82
+msgid "FFL transfer fee"
+msgstr ""
+
+#: src/Settings.php:41
+msgid "In-store pickup (transfer at our shop)"
+msgstr ""
+
+#: src/Settings.php:42
+msgid "Ship to my FFL / SOT dealer"
+msgstr ""
+
+#: src/Settings.php:44
+msgid "I am at least 21 (or at least 18 if my order contains only rifles or shotguns), I am not prohibited from receiving firearms, and these items are legal for me where I live."
+msgstr ""
+
+#: src/Settings.php:45
+msgid "I understand NFA items cannot be released until an approved ATF transfer application is on file, and that the receiving dealer handles the final transfer."
+msgstr ""
+
+#: src/Shipping/TransferRates.php:168
+msgid "Firearms / NFA transfer"
+msgstr ""
+
+#. translators: 1: rate label, 2: transfer fee amount
+#: src/Shipping/TransferRates.php:228
+#, php-format
+msgid "%1$s (+ %2$s transfer fee)"
+msgstr ""

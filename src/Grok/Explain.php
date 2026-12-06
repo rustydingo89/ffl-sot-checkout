@@ -147,11 +147,13 @@ final class Explain {
 		}
 		$ins  = self::instructions() . "\nFor an order that was accepted, explain why it passed, what is still open before it can ship or be released (copies on file, SOT, status), and any rule that would have blocked a different fulfillment choice.";
 		$r    = Client::respond( $ins, wp_json_encode( self::order_payload( $order ) ), 700 );
-		$note = $r['ok']
+		if ( $r['ok'] ) {
 			/* translators: 1: model, 2: text. */
-			? sprintf( __( "Grok explanation (%1\$s, draft for staff review, not legal advice):\n%2\$s", 'ffl-sot-checkout' ), $r['model'], GrokParser::clip( $r['text'], 2500 ) )
+			$note = sprintf( __( "Grok explanation (%1\$s, draft for staff review, not legal advice):\n%2\$s", 'ffl-sot-checkout' ), $r['model'], GrokParser::clip( $r['text'], 2500 ) );
+		} else {
 			/* translators: %s: error. */
-			: sprintf( __( 'Grok explanation failed: %s', 'ffl-sot-checkout' ), $r['error'] );
+			$note = sprintf( __( 'Grok explanation failed: %s', 'ffl-sot-checkout' ), $r['error'] );
+		}
 		$order->add_order_note( $note, 0, true );
 		wp_safe_redirect( $order->get_edit_order_url() );
 		exit;

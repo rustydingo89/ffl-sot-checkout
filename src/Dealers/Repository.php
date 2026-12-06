@@ -113,7 +113,7 @@ final class Repository {
 	public static function list_month_label(): string {
 		$m = self::list_month();
 		if ( ! preg_match( '/^(\d{2})(\d{2})$/', $m, $x ) || (int) $x[1] < 1 || (int) $x[1] > 12 ) {
-			return $m;
+			return '';
 		}
 		return date_i18n( 'F Y', gmmktime( 12, 0, 0, (int) $x[1], 1, 2000 + (int) $x[2] ) );
 	}

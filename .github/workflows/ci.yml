@@ -31,7 +31,7 @@ jobs:
       - name: Install dev dependencies
         run: composer update --no-interaction --no-progress --prefer-dist
 
-      - name: PHPUnit (restriction matrix, fees, pickup, checkout rules, Grok parser)
+      - name: PHPUnit (restrictions, fees, pickup, checkout rules, licenses, dealer rows, setup checks, Grok parser)
         run: vendor/bin/phpunit
 
   phpcs:
@@ -48,7 +48,7 @@ jobs:
       - run: vendor/bin/phpcs
 
   js:
-    name: JS syntax
+    name: JS syntax and tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,3 +56,21 @@ jobs:
         with:
           node-version: '20'
       - run: for f in assets/js/*.js; do node --check "$f"; done
+      - run: node --test tests/js/*.test.js
+
+  zip:
+    name: Build plugin zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: tools/build-zip.sh dist
+      - name: Check contents
+        run: |
+          unzip -l dist/ffl-sot-checkout.zip
+          unzip -l dist/ffl-sot-checkout.zip | grep -q 'ffl-sot-checkout/ffl-sot-checkout.php'
+          ! unzip -l dist/ffl-sot-checkout.zip | grep -E 'ffl-sot-checkout/(tests|vendor|demo|tools|\.github)/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffl-sot-checkout
+          path: dist/ffl-sot-checkout.zip

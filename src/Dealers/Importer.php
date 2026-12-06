@@ -79,7 +79,7 @@ final class Importer {
 			self::drop( $dt . '_new' );
 			return array(
 				'ok'      => false,
-				'message' => sprintf( 'Dealer file had only %1$d valid rows (minimum %2$d); kept the last good list. For a small or custom dealer list, set the minimum rows to 1 (WP-CLI: --min-rows=1).', $d['rows'], $min_rows ),
+				'message' => sprintf( 'Dealer file had only %1$d valid rows (minimum %2$d); kept the last good list. For your own short dealer list, tick "This is my own short list" on the Dealer list tab (WP-CLI: --min-rows=1).', $d['rows'], $min_rows ),
 			);
 		}
 		$geo = $d['geocoded'];
@@ -102,7 +102,7 @@ final class Importer {
 		);
 		return array(
 			'ok'       => true,
-			'message'  => sprintf( 'Imported %1$d dealers (%2$d geocoded) and %3$d ZIP centroids.', $d['rows'], $geo, $zips ) . ( $d['skipped'] ? sprintf( ' Skipped %d rows without a valid 15-character license number, state or ZIP.', $d['skipped'] ) : '' ),
+			'message'  => sprintf( 'Imported %1$d dealers (%2$d geocoded) and %3$d ZIP centroids.', $d['rows'], $geo, $zips ) . ( $d['skipped'] ? ' ' . sprintf( 1 === (int) $d['skipped'] ? 'Skipped %d row without a valid 15-character license number, state or ZIP.' : 'Skipped %d rows without a valid 15-character license number, state or ZIP.', $d['skipped'] ) : '' ),
 			'rows'     => $d['rows'],
 			'zips'     => $zips,
 			'geocoded' => $geo,

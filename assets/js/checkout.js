@@ -8,7 +8,7 @@
 ( function () {
 	'use strict';
 
-	var C = window.FFL_SOT || {};
+	var C = ( typeof window !== 'undefined' && window.FFL_SOT ) || {};
 	var T = C.i18n || {};
 	var RADII = [ 10, 25, 50, 100 ];
 
@@ -136,7 +136,7 @@
 					return;
 				}
 				var rows = res.body.results || [];
-				self.msg.textContent = rows.length ? fmt( T.found, rows.length, radius ) : fmt( T.none, radius );
+				self.msg.textContent = foundText( rows.length, radius );
 				rows.forEach( function ( d ) {
 					self.list.appendChild( self.row( d ) );
 				} );
@@ -182,6 +182,13 @@
 		this.chosen.appendChild( change );
 		this.chosen.hidden = false;
 	};
+
+	function foundText( n, radius ) {
+		if ( ! n ) {
+			return fmt( T.none, radius );
+		}
+		return 1 === n && T.foundOne ? fmt( T.foundOne, radius ) : fmt( T.found, n, radius );
+	}
 
 	function dealerValues( d ) {
 		return {
@@ -341,6 +348,16 @@
 		}
 		sync();
 		return true;
+	}
+
+	// Pure helpers are exported for the Node tests in tests/js.
+	if ( typeof module !== 'undefined' && module.exports ) {
+		module.exports = { fmt: fmt, dealerValues: dealerValues, foundText: foundText, setStrings: function ( t ) {
+			T = t;
+		} };
+	}
+	if ( typeof document === 'undefined' ) {
+		return;
 	}
 
 	function boot() {

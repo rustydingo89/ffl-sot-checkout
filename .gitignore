@@ -13,3 +13,5 @@ composer.lock
 *Gaz_zcta*
 __pycache__/
 *.pyc
+/dist/
+/ffl-sot-checkout.zip

@@ -14,7 +14,7 @@ global $wpdb;
 $ffl_sot_settings = get_option( 'ffl_sot_settings', array() );
 $ffl_sot_purge    = is_array( $ffl_sot_settings ) && 'yes' === ( $ffl_sot_settings['delete_data_on_uninstall'] ?? 'no' );
 
-foreach ( array( 'ffl_sot_settings', 'ffl_sot_grok_api_key', 'ffl_sot_grok_usage', 'ffl_sot_grok_suggestions', 'ffl_sot_grok_explanations', 'ffl_sot_grok_drafts', 'ffl_sot_block_log', 'ffl_sot_dealer_list', 'ffl_sot_db_version', 'ffl_sot_flush_rewrite' ) as $ffl_sot_opt ) {
+foreach ( array( 'ffl_sot_settings', 'ffl_sot_grok_api_key', 'ffl_sot_grok_usage', 'ffl_sot_grok_suggestions', 'ffl_sot_grok_explanations', 'ffl_sot_grok_drafts', 'ffl_sot_block_log', 'ffl_sot_dealer_list', 'ffl_sot_db_version', 'ffl_sot_flush_rewrite', 'ffl_sot_setup', 'ffl_sot_ffl_on_file' ) as $ffl_sot_opt ) {
 	delete_option( $ffl_sot_opt );
 }
 

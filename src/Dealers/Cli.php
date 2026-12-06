@@ -57,6 +57,6 @@ final class Cli {
 			\WP_CLI::log( 'No dealer list imported.' );
 			return;
 		}
-		\WP_CLI::log( sprintf( 'Month: %s | dealers: %d | geocoded: %d | ZIPs: %d | imported: %s', ! empty( $s['month'] ) ? $s['month'] : '?', $s['rows'] ?? 0, $s['geocoded'] ?? 0, $s['zips'] ?? 0, isset( $s['imported_at'] ) ? wp_date( 'Y-m-d H:i', (int) $s['imported_at'] ) : '?' ) );
+		\WP_CLI::log( sprintf( 'Month: %s | dealers: %d | geocoded: %d | ZIPs: %d | imported: %s', ! empty( $s['month'] ) ? $s['month'] : ( 'simple' === ( $s['format'] ?? '' ) ? 'custom list' : '?' ), $s['rows'] ?? 0, $s['geocoded'] ?? 0, $s['zips'] ?? 0, isset( $s['imported_at'] ) ? wp_date( 'Y-m-d H:i', (int) $s['imported_at'] ) : '?' ) );
 	}
 }

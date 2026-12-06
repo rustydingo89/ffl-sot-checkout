@@ -275,6 +275,8 @@ final class Fields {
 					/* translators: 1: result count, 2: radius in miles. */
 					'found'      => __( '%1$s dealers within %2$s miles, closest first.', 'ffl-sot-checkout' ),
 					/* translators: %s: radius in miles. */
+					'foundOne'   => __( '1 dealer within %s miles.', 'ffl-sot-checkout' ),
+					/* translators: %s: radius in miles. */
 					'none'       => __( 'No dealers found within %s miles. Try a wider radius.', 'ffl-sot-checkout' ),
 					'sotNote'    => __( 'NFA item: your dealer must have Special Occupational Tax (SOT) status. SOT status is not on the ATF list, so it is confirmed with the dealer before we ship.', 'ffl-sot-checkout' ),
 					'sotBadge'   => __( 'SOT status is not on the ATF list', 'ffl-sot-checkout' ),
