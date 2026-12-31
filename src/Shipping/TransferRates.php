@@ -29,8 +29,11 @@ final class TransferRates {
 	public const PKG_FLAG  = 'ffl_sot_transfer';
 
 	public static function init(): void {
+		add_action( 'woocommerce_init', array( __CLASS__, 'refresh_method_count_once' ) );
 		add_filter( 'woocommerce_cart_shipping_packages', array( __CLASS__, 'split_packages' ), 20 );
 		add_filter( 'woocommerce_package_rates', array( __CLASS__, 'rates' ), 50, 2 );
+		add_filter( 'woocommerce_shipping_methods', array( __CLASS__, 'register_no_zone_method' ) );
+		add_filter( 'woocommerce_package_rates', array( __CLASS__, 'no_zone_fallback' ), 60, 2 );
 		add_filter( 'woocommerce_shipping_package_name', array( __CLASS__, 'package_name' ), 10, 3 );
 		add_filter( 'woocommerce_hidden_order_itemmeta', array( __CLASS__, 'hide_meta' ) );
 		add_action( 'woocommerce_cart_calculate_fees', array( __CLASS__, 'fee_line' ) );
@@ -115,6 +118,55 @@ final class TransferRates {
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * After a plugin update or a fresh install, WooCommerce may still have
+	 * cached "0 shipping methods" from before. Clear that count once per version.
+	 */
+	public static function refresh_method_count_once(): void {
+		if ( get_option( 'ffl_sot_ship_count_cleared' ) !== FFL_SOT_VERSION ) {
+			delete_transient( 'wc_shipping_method_count' );
+			update_option( 'ffl_sot_ship_count_cleared', FFL_SOT_VERSION, false );
+		}
+	}
+
+	/**
+	 * Register the hidden always-on method that keeps shipping calculated when
+	 * the store has no shipping-zone methods (see NoZoneShipping).
+	 *
+	 * @param array $methods Shipping methods.
+	 */
+	public static function register_no_zone_method( $methods ) {
+		if ( is_array( $methods ) && class_exists( __NAMESPACE__ . '\\NoZoneShipping' ) ) {
+			$methods[ NoZoneShipping::METHOD_ID ] = NoZoneShipping::class;
+		}
+		return $methods;
+	}
+
+	/**
+	 * True when the store has no enabled shipping method in any zone.
+	 */
+	public static function store_has_no_zone_methods(): bool {
+		return function_exists( 'wc_get_shipping_method_count' ) && 0 === (int) wc_get_shipping_method_count( false, true );
+	}
+
+	/**
+	 * Ordinary (non-FFL) packages on a store with no zone methods: offer one free
+	 * rate so those orders still go through, as they did with no shipping at all.
+	 *
+	 * @param array $rates   Rates.
+	 * @param array $package Package.
+	 */
+	public static function no_zone_fallback( $rates, $package ) {
+		if ( ! is_array( $rates ) || ! empty( $rates ) || ! empty( $package[ self::PKG_FLAG ] ) ) {
+			return $rates;
+		}
+		if ( ! self::store_has_no_zone_methods() ) {
+			return $rates;
+		}
+		$rates['free_shipping:ffl_sot_no_zone'] = new \WC_Shipping_Rate( 'free_shipping:ffl_sot_no_zone', __( 'Shipping', 'ffl-sot-checkout' ), 0, array(), 'free_shipping', 0 );
+		return $rates;
 	}
 
 	/**

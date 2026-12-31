@@ -2,9 +2,9 @@
 Contributors: rustydingo
 Tags: woocommerce, ffl, firearms, checkout, nfa
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,7 @@ The optional Grok/xAI API and any ATF or Census file downloads are off by defaul
 3. Flag products, or set a class on product categories.
 4. Optionally import the public ATF "complete list of FFLs" and the Census ZCTA gazetteer (for ZIP-radius search) on the Dealer list tab, or with WP-CLI: `wp ffl-sot import --ffl=<file> --zcta=<file>`. Until you import a list, customers can still enter a dealer by hand. The plugin never ships dealer data and never downloads these files unless you do it yourself.
 5. Enter your restriction rules after review by counsel. Leave restrictions off until you have done so.
+6. If WooCommerce shows a "coming soon" page to visitors (WooCommerce → Settings → Site visibility), switch it to "Live" so customers can reach the cart and checkout. Add your shipping rates under WooCommerce → Settings → Shipping for ordinary (non-firearm) items; firearm and NFA items always use the pickup / ship-to-dealer choices.
 
 == Frequently Asked Questions ==
 
@@ -92,6 +93,9 @@ An "Verify with ATF FFL eZ Check" button on the order screen is a link to ATF's 
 
 == Changelog ==
 
+= 0.2.1 =
+* Fix: on a new store with no shipping zones, WooCommerce skipped shipping, so the pickup / ship-to-dealer choices never appeared and firearm orders could be placed with no transfer choice. The transfer choices now show without any shipping-zone setup, and ordinary items get a free "Shipping" option until you add your own rates.
+
 = 0.2.0 =
 * Setup wizard and setup checklist.
 * Optional separate FFL transfer fee line.
@@ -108,6 +112,9 @@ An "Verify with ATF FFL eZ Check" button on the order screen is a link to ATF's 
 * First release: product flags, transfer shipping, dealer finder, pickup and restriction rules, HPOS order box, optional Grok tools (off by default), and server-side checkout validation.
 
 == Upgrade Notice ==
+
+= 0.2.1 =
+Fixes firearm checkout on stores that have not set up shipping zones yet.
 
 = 0.2.0 =
 Fixes a dealer import hang on blank or invalid rows. Adds a setup wizard, an optional transfer fee line, an orders-list transfer column and license expiry warnings.

@@ -119,7 +119,8 @@ flowchart TB
    ```
    Upload it on the **Dealer list** tab and tick *This is my own short list*, or run `wp ffl-sot import --ffl=my-dealers.csv --min-rows=1`. Headers such as `FFL Number`, `Dealer Name`, `ST` and `Zip Code` are recognized too. Blank, duplicate and invalid rows are skipped and counted. A short list replaces the whole dealer list.
 4. If you need restrictions, add your own rules on the **Restrictions** tab, review them with counsel, record the review date, and turn on enforcement.
-5. Place a test order of each kind (accessory only, pickup, dealer, NFA) with a test payment method such as Cash on delivery before going live.
+5. If WooCommerce shows its **coming soon** page to visitors, set **WooCommerce → Settings → Site visibility** to **Live**. Add shipping rates for ordinary (non-firearm) items under **WooCommerce → Settings → Shipping**. Firearm and NFA items always get the pickup / ship-to-dealer choices, even before any shipping zone exists; until you add rates, ordinary items show a free *Shipping* option.
+6. Place a test order of each kind (accessory only, pickup, dealer, NFA) with a test payment method such as Cash on delivery before going live.
 
 ## Configuration reference
 

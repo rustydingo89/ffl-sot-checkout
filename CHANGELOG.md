@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+## [0.2.1] - 2026-12-30
+
+### Fixed
+- **No shipping zones on a new store.** WooCommerce treats a cart as needing no
+  shipping when the store has no enabled shipping method, so on a fresh install the
+  pickup / ship-to-dealer choices never appeared and a firearm order could be placed
+  with no transfer choice. A hidden, always-on shipping method now keeps shipping
+  calculated. Ordinary items get a free "Shipping" option until the store adds its
+  own rates; stores that already have zone methods are unchanged.
+
+### Changed
+- Docs: note WooCommerce's "coming soon" site visibility and shipping for ordinary items.
+
 ### Added
 - **Browser end-to-end tests** in CI (`tests/e2e/`): Playwright drives a throwaway WordPress
   + WooCommerce site on SQLite with the demo's fake data. Specs cover accessory vs FFL vs NFA
