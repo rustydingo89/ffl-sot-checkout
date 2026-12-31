@@ -2,7 +2,11 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## [0.3.0] - 2026-12-30
+
+### Added
+- Freemius WordPress SDK 2.13.5, so separate add-ons such as FFL/SOT Checkout Pro can use the standard add-on setup.
+- Optional, opt-in Freemius usage sharing. Skip leaves the free plugin fully functional. An Add-Ons page is available under WooCommerce.
 
 ## [0.2.2] - 2026-12-30
 

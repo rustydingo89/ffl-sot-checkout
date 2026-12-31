@@ -3,7 +3,7 @@
  * Plugin Name:          FFL/SOT Checkout for WooCommerce
  * Plugin URI:           https://github.com/rustydingo89/ffl-sot-checkout
  * Description:          Free checkout toolkit for small FFL/SOT dealers: product FFL/NFA flags, conditional transfer fields, a self-hosted FFL dealer finder, home-state pickup rules, a dealer-maintained state restriction table, transfer shipping fees, and optional Grok-assisted admin tools.
- * Version:              0.2.2
+ * Version:              0.3.0
  * Requires at least:    6.5
  * Requires PHP:         8.1
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FFL_SOT_VERSION', '0.2.2' );
+define( 'FFL_SOT_VERSION', '0.3.0' );
 define( 'FFL_SOT_FILE', __FILE__ );
 define( 'FFL_SOT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FFL_SOT_URL', plugin_dir_url( __FILE__ ) );
@@ -38,6 +38,15 @@ spl_autoload_register(
 		}
 	}
 );
+
+// Optional, opt-in Freemius integration. A failure here must not stop the free plugin.
+try {
+	require_once __DIR__ . '/freemius-init.php';
+	ffl_sot_checkout_fs();
+	do_action( 'ffl_sot_checkout_fs_loaded' );
+} catch ( \Throwable $ffl_sot_fs_error ) {
+	unset( $ffl_sot_fs_error );
+}
 
 // Declare HPOS and cart/checkout block compatibility.
 add_action(
