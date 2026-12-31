@@ -242,4 +242,4 @@ GPL-2.0-or-later. See [LICENSE](LICENSE).
 
 ## Freemius and add-ons
 
-The free plugin bundles the official Freemius WordPress SDK 2.13.5 in the freemius/ directory. Sharing usage data is optional: click **Skip** to keep using every free feature without tracking. See the External services section of readme.txt for what is collected after an administrator opts in.
+The free plugin bundles the official Freemius WordPress SDK 2.13.5 in the vendor/freemius/ directory. Sharing usage data is optional: click **Skip** to keep using every free feature without tracking. See the External services section of readme.txt for what is collected after an administrator opts in.

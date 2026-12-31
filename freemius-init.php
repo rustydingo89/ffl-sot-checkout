@@ -16,7 +16,7 @@ if ( ! function_exists( 'ffl_sot_checkout_fs' ) ) {
 	function ffl_sot_checkout_fs() {
 		global $ffl_sot_checkout_fs;
 		if ( ! isset( $ffl_sot_checkout_fs ) ) {
-			require_once __DIR__ . '/freemius/start.php';
+			require_once __DIR__ . '/vendor/freemius/start.php';
 			$ffl_sot_checkout_fs = fs_dynamic_init(
 				array(
 					'id'                  => '52091',

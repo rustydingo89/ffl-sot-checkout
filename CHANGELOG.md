@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [0.3.0] - 2026-12-30
 
+### Changed
+- Moved the bundled Freemius SDK from freemius/ to vendor/freemius/, the location Freemius documents for WordPress.org submissions. Plugin Check skips the vendor directory by default.
+
 ### Added
 - Freemius WordPress SDK 2.13.5, so separate add-ons such as FFL/SOT Checkout Pro can use the standard add-on setup.
 - Optional, opt-in Freemius usage sharing. Skip leaves the free plugin fully functional. An Add-Ons page is available under WooCommerce.

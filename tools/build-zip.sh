@@ -20,7 +20,9 @@ cd "$root"
 for f in ffl-sot-checkout.php freemius-init.php uninstall.php readme.txt README.md CHANGELOG.md LICENSE; do
 	cp "$f" "$dest/"
 done
-cp -R assets src languages freemius "$dest/"
+cp -R assets src languages "$dest/"
+mkdir -p "$dest/vendor"
+cp -R vendor/freemius "$dest/vendor/"
 find "$dest" -name '.DS_Store' -delete
 
 rm -f "$out_dir/ffl-sot-checkout.zip"
