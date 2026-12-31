@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Added optional rule keys `action` and `min_age`, plus filters `ffl_sot_compliance_holds_enabled` and `ffl_sot_restriction_check`. Default behavior is unchanged: matching rules still block checkout.
+
 ## [0.3.0] - 2026-12-30
 
 ### Changed

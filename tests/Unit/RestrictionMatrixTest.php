@@ -145,4 +145,19 @@ final class RestrictionMatrixTest extends TestCase {
 			$this->assertStringContainsString( 'EXAMPLE', $r['message'] );
 		}
 	}
+
+	public function test_action_defaults_to_block_and_hold_is_kept(): void {
+		$base = array( 'id' => 'fake-yy-hold', 'classes' => array( 'magazine' ), 'states' => array( 'YY' ), 'message' => 'EXAMPLE. Not legal advice.' );
+		$n = E::normalize( array( $base ) );
+		$this->assertSame( 'block', $n['rules'][0]['action'] );
+		$this->assertNull( $n['rules'][0]['min_age'] );
+		$base['action'] = 'hold';
+		$base['min_age'] = 21;
+		$n = E::normalize( array( $base ) );
+		$this->assertSame( 'hold', $n['rules'][0]['action'] );
+		$this->assertSame( 21, $n['rules'][0]['min_age'] );
+		$base['action'] = 'drop';
+		$n = E::normalize( array( $base ) );
+		$this->assertSame( 'block', $n['rules'][0]['action'] );
+	}
 }

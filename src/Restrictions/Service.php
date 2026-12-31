@@ -122,7 +122,48 @@ final class Service {
 		}
 		$out['messages'] = array_values( array_unique( $out['messages'] ) );
 		$out['blocked']  = (bool) $out['violations'];
-		return $out;
+		$out['holds']    = array();
+		/**
+		 * Whether rules marked action=hold should be held for review instead of blocking checkout.
+		 * Default false, so every matching rule still blocks, as before.
+		 *
+		 * @param bool $enabled Whether compliance holds are enabled.
+		 */
+		if ( apply_filters( 'ffl_sot_compliance_holds_enabled', false ) ) {
+			$keep      = array();
+			$age_rules = array();
+			foreach ( self::rules() as $rule ) {
+				if ( null !== ( $rule['min_age'] ?? null ) ) {
+					$age_rules[ $rule['id'] ] = true;
+				}
+			}
+			foreach ( $out['violations'] as $v ) {
+				if ( isset( $age_rules[ $v['rule_id'] ] ) ) {
+					// Age is checked at checkout by the holds listener, not as a state match.
+					continue;
+				}
+				if ( 'hold' === ( $v['action'] ?? 'block' ) ) {
+					$out['holds'][] = $v;
+				} else {
+					$keep[] = $v;
+				}
+			}
+			$out['violations'] = $keep;
+			$messages          = array();
+			foreach ( $keep as $v ) {
+				$messages[] = ( '' !== $v['name'] ? $v['name'] . ': ' : '' ) . $v['message'];
+			}
+			$out['messages'] = array_values( array_unique( $messages ) );
+			$out['blocked']  = (bool) $keep;
+		}
+		/**
+		 * Filter the restriction check result. Does not run a second evaluation.
+		 *
+		 * @param array $out     Result.
+		 * @param array $summary Cart summary.
+		 * @param array $ctx     Check context.
+		 */
+		return (array) apply_filters( 'ffl_sot_restriction_check', $out, $summary, $ctx );
 	}
 
 	/** Cart-level check from the customer's current shipping address. */

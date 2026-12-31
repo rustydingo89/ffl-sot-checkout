@@ -154,6 +154,16 @@ add_filter( 'ffl_sot_restriction_rules', function ( array $rules ) {
 	return $rules;
 } );
 
+
+Optional rule keys `action` (`block` or `hold`, default `block`) and `min_age` are stored with the rule. By default a `hold` rule still blocks checkout, same as `block`. A listener can opt in:
+
+```php
+// Default false. When true, rules with action=hold are returned in the check result as holds and do not block checkout.
+add_filter( 'ffl_sot_compliance_holds_enabled', '__return_true' );
+// Filter the restriction check result after evaluation.
+add_filter( 'ffl_sot_restriction_check', fn( $result, $summary, $ctx ) => $result, 10, 3 );
+```
+
 add_filter( 'ffl_sot_product_info', fn( $info, $product ) => $info, 10, 2 );    // effective class per product
 add_filter( 'ffl_sot_transfer_rates', fn( $rates, $package, $quote ) => $rates, 10, 3 );
 add_filter( 'ffl_sot_customer_lines', fn( $lines, $order ) => $lines, 10, 2 );  // thank-you / email copy
