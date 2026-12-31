@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-31
+
+### Added
+- Notice in the setup wizard and on the settings page listing the checkout fields the plugin adds (State of residence, eligibility checkbox, NFA acknowledgement), so stores can turn off duplicates.
+- Settings to turn each of those three fields off individually (on by default), and the `ffl_sot_checkout_field_map` filter to read a store's existing fields instead.
+
 - Added optional rule keys `action` and `min_age`, plus filters `ffl_sot_compliance_holds_enabled` and `ffl_sot_restriction_check`. Default behavior is unchanged: matching rules still block checkout.
 
 ## [0.3.0] - 2026-12-30

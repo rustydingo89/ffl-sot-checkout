@@ -83,6 +83,15 @@ final class SettingsPage {
 	}
 
 	/** General-tab field definitions: key => [type, label, help, extra]. */
+	/** Lists the checkout fields this plugin adds, so stores can turn off duplicates. */
+	public static function duplicate_fields_notice(): void {
+		echo '<div class="notice notice-info inline"><p><strong>' . esc_html__( 'Checkout fields this plugin adds', 'ffl-sot-checkout' ) . '</strong> ' . esc_html__( 'When the cart has a firearm or NFA item, checkout shows:', 'ffl-sot-checkout' ) . '</p><ul style="list-style:disc;margin-left:2em">';
+		echo '<li>' . esc_html__( 'State of residence (required for firearm and NFA items)', 'ffl-sot-checkout' ) . '</li>';
+		echo '<li>' . esc_html__( 'Eligibility checkbox (required for firearm and NFA items)', 'ffl-sot-checkout' ) . '</li>';
+		echo '<li>' . esc_html__( 'NFA acknowledgement checkbox (required when the cart has an NFA item)', 'ffl-sot-checkout' ) . '</li>';
+		echo '</ul><p>' . esc_html__( 'If your theme or another plugin already asks for any of these, turn off the duplicate under Checkout fields below, or remove your own field. A turned-off field can read your existing field through the ffl_sot_checkout_field_map filter.', 'ffl-sot-checkout' ) . '</p></div>';
+	}
+
 	private static function general_fields(): array {
 		$states = array( '' => __( '— Select —', 'ffl-sot-checkout' ) ) + Settings::states();
 		return array(
@@ -124,6 +133,11 @@ final class SettingsPage {
 				'fee_line_label' => array( 'text', __( 'Fee line label', 'ffl-sot-checkout' ), __( 'Used when the fee is a separate line.', 'ffl-sot-checkout' ) ),
 				'pickup_label'   => array( 'text', __( 'Pickup rate label', 'ffl-sot-checkout' ), '' ),
 				'dealer_label'   => array( 'text', __( 'Ship-to-dealer rate label', 'ffl-sot-checkout' ), '' ),
+			),
+			__( 'Checkout fields', 'ffl-sot-checkout' )   => array(
+				'field_residence'   => array( 'checkbox', __( 'Show "State of residence"', 'ffl-sot-checkout' ), __( 'Turn off if your theme or another plugin already asks for it. Map your field with the ffl_sot_checkout_field_map filter; otherwise the shipping (or billing) state is used for residence rules.', 'ffl-sot-checkout' ) ),
+				'field_eligibility' => array( 'checkbox', __( 'Show the eligibility checkbox', 'ffl-sot-checkout' ), __( 'Turn off if your store already has an age or eligibility checkbox. Its required check is skipped unless it is mapped.', 'ffl-sot-checkout' ) ),
+				'field_nfa_ack'     => array( 'checkbox', __( 'Show the NFA acknowledgement', 'ffl-sot-checkout' ), __( 'Turn off if your store already has an NFA acknowledgement. Its required check is skipped unless it is mapped.', 'ffl-sot-checkout' ) ),
 			),
 			__( 'Checkout copy', 'ffl-sot-checkout' ) => array(
 				'eligibility_text' => array( 'textarea', __( 'Eligibility statement', 'ffl-sot-checkout' ), __( 'Required checkbox on every FFL order. Write it for your shop.', 'ffl-sot-checkout' ) ),
@@ -225,6 +239,7 @@ final class SettingsPage {
 	}
 
 	private static function tab_general(): void {
+		self::duplicate_fields_notice();
 		self::form_open( 'general' );
 		foreach ( self::general_fields() as $section => $fields ) {
 			echo '<h2>' . esc_html( $section ) . '</h2><table class="form-table" role="presentation">';
