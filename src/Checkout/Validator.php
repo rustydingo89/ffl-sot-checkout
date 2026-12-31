@@ -60,8 +60,13 @@ final class Validator {
 	 */
 	public static function evaluate( array $summary, array $fields, string $fulfillment, string $ship_state, string $ship_zip ): array {
 		$errors = array();
-		foreach ( CheckoutRules::validate( $summary, $fields, $fulfillment, Settings::pickup_opts(), Settings::home_state() ) as $code => $msg ) {
+		foreach ( CheckoutRules::validate( $summary, $fields, $fulfillment, Settings::pickup_opts(), Settings::home_state(), Fields::skipped() ) as $code => $msg ) {
 			$errors[ $code ] = 'pickup' === $code ? self::pickup_message( $msg ) : self::message( $code, $msg );
+		}
+		// A turned-off residence field with no mapping: use the shipping (or billing) state
+		// so residence rules and the pickup residency check still have a state to read.
+		if ( ! empty( $summary['has_ffl'] ) && ! Fields::enabled( 'residence_state' ) && '' === (string) ( $fields['residence_state'] ?? '' ) ) {
+			$fields['residence_state'] = strtoupper( $ship_state );
 		}
 		$dealer = self::dealer( $summary, $fields, $fulfillment );
 		if ( 'dealer' === $fulfillment && $dealer['own_license'] ) {

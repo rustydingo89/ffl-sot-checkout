@@ -99,8 +99,7 @@ final class SetupWizard {
 		}
 		check_admin_referer( 'ffl_sot_setup_dismiss' );
 		self::set_state( array( 'dismissed' => true ) );
-		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
-		exit;
+		self::redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
 	}
 
 	/* ----- Facts and checklist ----- */
@@ -437,6 +436,19 @@ final class SetupWizard {
 				'hide_empty' => false,
 			)
 		);
+		echo '<div class="notice notice-info inline"><p><strong>' . esc_html__( 'Checkout fields this plugin adds', 'ffl-sot-checkout' ) . '</strong> ' . esc_html__( 'Once a category or product is a firearm or NFA item, checkout shows:', 'ffl-sot-checkout' ) . '</p><ul class="ul-disc">';
+		echo '<li>' . esc_html__( 'State of residence (required for firearm and NFA items)', 'ffl-sot-checkout' ) . '</li>';
+		echo '<li>' . esc_html__( 'Eligibility checkbox (required for firearm and NFA items)', 'ffl-sot-checkout' ) . '</li>';
+		echo '<li>' . esc_html__( 'NFA acknowledgement checkbox (required when the cart has an NFA item)', 'ffl-sot-checkout' ) . '</li>';
+		echo '</ul><p>' . esc_html__( 'If your theme or another plugin already asks for any of these, turn off the duplicate here so customers do not see it twice.', 'ffl-sot-checkout' ) . '</p>';
+		foreach ( array(
+			'field_residence'   => __( 'Show "State of residence"', 'ffl-sot-checkout' ),
+			'field_eligibility' => __( 'Show the eligibility checkbox', 'ffl-sot-checkout' ),
+			'field_nfa_ack'     => __( 'Show the NFA acknowledgement', 'ffl-sot-checkout' ),
+		) as $k => $label ) {
+			echo '<label style="display:block"><input type="checkbox" name="' . esc_attr( $k ) . '" value="yes"' . checked( 'no' !== Settings::get( $k ), true ) . '> ' . esc_html( $label ) . '</label>';
+		}
+		echo '</div>';
 		echo '<h2>' . esc_html__( 'Product classes', 'ffl-sot-checkout' ) . '</h2><p>' . esc_html__( 'The class decides which checkout fields, pickup rules, fees and restriction rules apply. Give each category a class; products inherit it unless the product sets its own on its FFL / NFA tab.', 'ffl-sot-checkout' ) . '</p>';
 		echo '<p class="description">' . esc_html__( 'The suggestions come only from the category name. Check every one before you save.', 'ffl-sot-checkout' ) . ' <button type="button" class="button button-small ffl-sot-apply-suggestions">' . esc_html__( 'Use the suggestions for empty rows', 'ffl-sot-checkout' ) . '</button></p>';
 		if ( ! is_array( $terms ) || ! $terms ) {
@@ -506,8 +518,8 @@ final class SetupWizard {
 		$next = self::STEPS[ min( count( self::STEPS ) - 1, (int) array_search( $step, self::STEPS, true ) + 1 ) ];
 		if ( ! empty( $_POST['skip'] ) ) {
 			self::set_state( array( 'step' => $next ) );
-			wp_safe_redirect( self::url( $next ) );
-			exit;
+			self::redirect( self::url( $next ) );
+			return;
 		}
 		$in   = isset( $_POST['ffl_sot'] ) && is_array( $_POST['ffl_sot'] ) ? map_deep( wp_unslash( $_POST['ffl_sot'] ), 'sanitize_text_field' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$warn = array();
@@ -535,6 +547,13 @@ final class SetupWizard {
 			}
 			Settings::update( $up );
 		} elseif ( 'categories' === $step ) {
+			Settings::update(
+				array(
+					'field_residence'   => empty( $_POST['field_residence'] ) ? 'no' : 'yes',
+					'field_eligibility' => empty( $_POST['field_eligibility'] ) ? 'no' : 'yes',
+					'field_nfa_ack'     => empty( $_POST['field_nfa_ack'] ) ? 'no' : 'yes',
+				)
+			);
 			$cats = isset( $_POST['cat'] ) && is_array( $_POST['cat'] ) ? map_deep( wp_unslash( $_POST['cat'] ), 'sanitize_key' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$n    = 0;
 			foreach ( $cats as $term_id => $class ) {
@@ -555,7 +574,20 @@ final class SetupWizard {
 			self::flash( 'warning', __( 'Saved, with notes:', 'ffl-sot-checkout' ), $warn );
 		}
 		self::set_state( array( 'step' => $next ) );
-		wp_safe_redirect( self::url( $next ) );
+		self::redirect( self::url( $next ) );
+	}
+
+	/**
+	 * Redirect after a wizard action. Keep going quietly under WP-CLI or if
+	 * headers were already sent; the browser still redirects and stops.
+	 *
+	 * @param string $url Destination URL.
+	 */
+	private static function redirect( string $url ): void {
+		if ( ( defined( 'WP_CLI' ) && WP_CLI ) || headers_sent() ) {
+			return;
+		}
+		wp_safe_redirect( $url );
 		exit;
 	}
 

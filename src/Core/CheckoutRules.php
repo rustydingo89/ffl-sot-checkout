@@ -26,21 +26,22 @@ final class CheckoutRules {
 	 * @param string                                            $fulfillment pickup | dealer | '' (no transfer rate chosen).
 	 * @param array                                             $pickup_opts See PickupPolicy::evaluate().
 	 * @param string                                            $home_state  Dealer home state.
+	 * @param array<string,bool>                                $skip        Fields turned off in settings and not mapped: residence_state, eligibility, nfa_ack.
 	 * @return array<string,string> error code => message (untranslated English).
 	 */
-	public static function validate( array $cart, array $fields, string $fulfillment, array $pickup_opts, string $home_state ): array {
+	public static function validate( array $cart, array $fields, string $fulfillment, array $pickup_opts, string $home_state, array $skip = array() ): array {
 		$errors = array();
 		if ( empty( $cart['has_ffl'] ) ) {
 			return $errors;
 		}
 		$res = strtoupper( trim( (string) ( $fields['residence_state'] ?? '' ) ) );
-		if ( ! preg_match( '/^[A-Z]{2}$/', $res ) ) {
+		if ( empty( $skip['residence_state'] ) && ! preg_match( '/^[A-Z]{2}$/', $res ) ) {
 			$errors['residence'] = 'Select your state of residence.';
 		}
-		if ( empty( $fields['eligibility'] ) ) {
+		if ( empty( $skip['eligibility'] ) && empty( $fields['eligibility'] ) ) {
 			$errors['eligibility'] = 'Confirm the age and eligibility statement.';
 		}
-		if ( ! empty( $cart['has_nfa'] ) && empty( $fields['nfa_ack'] ) ) {
+		if ( empty( $skip['nfa_ack'] ) && ! empty( $cart['has_nfa'] ) && empty( $fields['nfa_ack'] ) ) {
 			$errors['nfa_ack'] = 'Confirm that you understand the NFA transfer requirements.';
 		}
 		if ( self::PICKUP !== $fulfillment && self::DEALER !== $fulfillment ) {
@@ -57,7 +58,8 @@ final class CheckoutRules {
 				$errors['dealer_license'] = 'Enter the dealer\'s full FFL number (for example 1-23-456-01-2A-12345).';
 			}
 		}
-		if ( self::PICKUP === $fulfillment && ! isset( $errors['residence'] ) ) {
+		$residence_unknown = ! empty( $skip['residence_state'] ) && '' === $res;
+		if ( self::PICKUP === $fulfillment && ! isset( $errors['residence'] ) && ! $residence_unknown ) {
 			$p = PickupPolicy::evaluate( $home_state, $res, (array) ( $cart['classes'] ?? array() ), $pickup_opts );
 			if ( ! $p['allowed'] ) {
 				$errors['pickup'] = self::pickup_message( $p['code'] );

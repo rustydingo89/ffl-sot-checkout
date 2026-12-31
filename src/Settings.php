@@ -30,6 +30,10 @@ final class Settings {
 			'own_license'                => '',
 			'documents_email'            => '',
 			'show_badges'                => 'yes',
+			// Checkout fields the plugin adds (each can be turned off if the store already has one).
+			'field_residence'            => 'yes',
+			'field_eligibility'          => 'yes',
+			'field_nfa_ack'              => 'yes',
 			// Fees (no defaults: each dealer sets their own).
 			'fee_pickup'                 => '0',
 			'fee_handgun'                => '0',
