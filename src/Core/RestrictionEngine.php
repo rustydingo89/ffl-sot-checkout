@@ -28,6 +28,9 @@ defined( 'ABSPATH' ) || exit;
  *   capacity_over  int      Optional. Only items whose capacity is greater than this.
  *   message        string   Shown to the buyer when the rule blocks.
  *   source         string   Optional citation / note for the dealer.
+ *   action         string   Optional. block (default) or hold. Hold is treated as a block unless
+ *                           a listener enables compliance holds through ffl_sot_compliance_holds_enabled.
+ *   min_age        int      Optional. Used only by compliance holds. The engine itself does not block on age.
  */
 final class RestrictionEngine {
 
@@ -110,8 +113,15 @@ final class RestrictionEngine {
 				$errors[] = "Rule \"{$id}\": message is required.";
 				continue;
 			}
+			$action = strtolower( trim( (string) ( $r['action'] ?? 'block' ) ) );
+			if ( ! in_array( $action, array( 'block', 'hold' ), true ) ) {
+				$action = 'block';
+			}
+			$min_age     = isset( $r['min_age'] ) && '' !== $r['min_age'] ? max( 0, (int) $r['min_age'] ) : null;
 			$seen[ $id ] = true;
 			$rules[]     = array(
+				'action'        => $action,
+				'min_age'       => $min_age,
 				'id'            => $id,
 				'label'         => trim( (string) ( $r['label'] ?? $id ) ),
 				'classes'       => $classes,
@@ -173,6 +183,7 @@ final class RestrictionEngine {
 					}
 				}
 				$violations[] = array(
+					'action'     => (string) ( $rule['action'] ?? 'block' ),
 					'rule_id'    => $rule['id'],
 					'product_id' => (int) ( $item['product_id'] ?? 0 ),
 					'name'       => (string) ( $item['name'] ?? '' ),

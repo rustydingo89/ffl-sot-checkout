@@ -69,7 +69,9 @@ jobs:
         run: |
           unzip -l dist/ffl-sot-checkout.zip
           unzip -l dist/ffl-sot-checkout.zip | grep -q 'ffl-sot-checkout/ffl-sot-checkout.php'
-          ! unzip -l dist/ffl-sot-checkout.zip | grep -E 'ffl-sot-checkout/(tests|vendor|demo|tools|\.github)/'
+          ! unzip -l dist/ffl-sot-checkout.zip | grep -E 'ffl-sot-checkout/(tests|demo|tools|\.github)/'
+          ! unzip -l dist/ffl-sot-checkout.zip | grep 'ffl-sot-checkout/vendor/' | grep -v 'ffl-sot-checkout/vendor/freemius/'
+          unzip -l dist/ffl-sot-checkout.zip | grep -q 'ffl-sot-checkout/vendor/freemius/start.php'
       - uses: actions/upload-artifact@v4
         with:
           name: ffl-sot-checkout

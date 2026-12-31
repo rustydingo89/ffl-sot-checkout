@@ -1,4 +1,6 @@
 /vendor/
+!/vendor/freemius/
+!/vendor/freemius/**
 /node_modules/
 composer.lock
 .phpunit.cache/

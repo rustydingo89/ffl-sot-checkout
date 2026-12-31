@@ -17,10 +17,12 @@ trap 'rm -rf "$stage"' EXIT
 dest="$stage/ffl-sot-checkout"
 mkdir -p "$dest"
 cd "$root"
-for f in ffl-sot-checkout.php uninstall.php readme.txt README.md CHANGELOG.md LICENSE; do
+for f in ffl-sot-checkout.php freemius-init.php uninstall.php readme.txt README.md CHANGELOG.md LICENSE; do
 	cp "$f" "$dest/"
 done
 cp -R assets src languages "$dest/"
+mkdir -p "$dest/vendor"
+cp -R vendor/freemius "$dest/vendor/"
 find "$dest" -name '.DS_Store' -delete
 
 rm -f "$out_dir/ffl-sot-checkout.zip"

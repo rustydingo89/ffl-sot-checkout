@@ -4,7 +4,7 @@ Tags: woocommerce, ffl, firearms, checkout, nfa
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.2.2
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ Features:
 * Customer transfer notes, an NFA pickup checklist, and a My Account transfer-status page.
 * Optional Grok tools (your own xAI API key, off by default, admin-approved, never at checkout, no customer data): bulk flag suggestions, blocked-cart explanations, and checklist/FAQ drafts.
 
-The optional Grok/xAI API and any ATF or Census file downloads are off by default. See External services below.
+The optional Grok/xAI API, Freemius usage sharing and any ATF or Census file downloads are off by default. All features of this free plugin work without opting in. See External services below.
 
 == Installation ==
 
@@ -57,13 +57,17 @@ No. Importing a dealer list is optional and off until you upload or import the p
 
 Yes. Both are declared compatible and tested.
 
+= Do I have to opt in to Freemius? =
+
+No. Click **Skip** on the optional Freemius screen. The free plugin stays fully functional, with no tracking and no repeated reminders. You can opt in later from the Plugins screen.
+
 = Where should I send support questions? =
 
 Use the WordPress.org support forum for this plugin, or the issue tracker on the public GitHub repository.
 
 == External services ==
 
-This plugin can contact third-party services only when a shop administrator opts in. Both features below are off by default. No customer checkout data is sent automatically, and the plugin does not load remote JavaScript or CSS, use tracking, or show upsells.
+This plugin shares data with third-party services only when a shop administrator opts in. Sharing through Grok and Freemius, and downloading files, is off by default. Freemius may download its public add-ons catalog as described below. No customer checkout data is sent automatically. There is no tracking without consent.
 
 = xAI Grok API (optional) =
 
@@ -91,7 +95,26 @@ ZIP-radius search can use the U.S. Census Bureau ZCTA national gazetteer (public
 
 An "Verify with ATF FFL eZ Check" button on the order screen is a link to ATF's public eZ Check site (https://fflezcheck.atf.gov/FFLEzCheck/). The plugin does not send data there; the administrator's browser opens the site if they click the link.
 
+= Freemius (optional) =
+
+This plugin bundles the Freemius WordPress SDK (https://github.com/Freemius/wordpress-sdk), licensed under GPL-3.0. It lets the plugin work with separate add-ons and offers an Add-Ons page under WooCommerce. The free plugin does not lock any features and does not show pricing menus or upgrade reminders.
+
+**Privacy:** Sharing is strictly opt-in. Only after an administrator clicks **Allow & Continue** on the Freemius screen does the plugin send Freemius the administrator's first and last name and email address; the website's URL and title, WordPress and PHP versions, and site language; this plugin's and the SDK's versions and active or uninstalled status; the names, slugs, versions and status of installed plugins and themes; and related usage events such as activation and updates. Freemius may also send security updates, feature updates and offers to that email address.
+
+Before you opt in, and after you click **Skip**, the plugin does not send this information and does not track usage. The choice is remembered. You can opt in later using **Opt In** under this plugin on the Plugins screen.
+
+Whether or not you opt in, the SDK may request the public list of add-ons from Freemius when an administrator uses wp-admin. That request identifies the plugin and SDK version, not you or your website; as with any web request, Freemius receives the requesting server's IP address. Browser assets for the Freemius screens are included in the plugin. Customer, order, dealer and FFL data are not sent to Freemius by this free plugin. If you separately install a Pro add-on, that add-on uses Freemius to handle its own purchases, license checks and updates.
+
+* Service: https://freemius.com/
+* Terms of Service: https://freemius.com/terms/
+* Privacy Policy: https://freemius.com/privacy/
+
 == Changelog ==
+
+= 0.3.0 =
+* Added: Freemius WordPress SDK 2.13.5, so separate add-ons such as FFL/SOT Checkout Pro can use the standard add-on setup.
+* Added: optional, opt-in Freemius usage sharing. Skip leaves the free plugin fully functional. An Add-Ons page is available under WooCommerce.
+
 
 = 0.2.2 =
 * Changed: on WordPress 7.0 and newer, the optional Grok tools send requests through the WordPress AI Client instead of calling the xAI API directly. Still off by default, still your own key.
@@ -117,6 +140,9 @@ An "Verify with ATF FFL eZ Check" button on the order screen is a link to ATF's 
 * First release: product flags, transfer shipping, dealer finder, pickup and restriction rules, HPOS order box, optional Grok tools (off by default), and server-side checkout validation.
 
 == Upgrade Notice ==
+
+= 0.3.0 =
+Adds the Freemius SDK for separate add-ons. Usage sharing is optional and off unless you opt in; all free features keep working if you skip.
 
 = 0.2.2 =
 Optional Grok tools now use the WordPress AI Client on WordPress 7.0+. Adds developer hooks for add-ons.
