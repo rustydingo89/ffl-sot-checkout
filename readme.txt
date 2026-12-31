@@ -112,6 +112,7 @@ Whether or not you opt in, the SDK may request the public list of add-ons from F
 == Changelog ==
 
 = 0.3.1 =
+* Fixed setup wizard redirects under WP-CLI and after headers were sent; CLI runs now save quietly.
 * Added a notice in the setup wizard (Product classes step) and on the settings page listing the checkout fields this plugin adds: State of residence, the eligibility checkbox, and the NFA acknowledgement. Turn off any that your theme or another plugin already asks for.
 * Added settings to turn each of those three fields off. All stay on by default. A turned-off field is not shown and its required check is skipped, unless the store maps it to its own field with the ffl_sot_checkout_field_map filter. A turned-off State of residence with no mapping uses the shipping (or billing) state for residence rules.
 

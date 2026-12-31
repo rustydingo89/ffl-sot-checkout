@@ -99,8 +99,7 @@ final class SetupWizard {
 		}
 		check_admin_referer( 'ffl_sot_setup_dismiss' );
 		self::set_state( array( 'dismissed' => true ) );
-		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
-		exit;
+		self::redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
 	}
 
 	/* ----- Facts and checklist ----- */
@@ -519,8 +518,8 @@ final class SetupWizard {
 		$next = self::STEPS[ min( count( self::STEPS ) - 1, (int) array_search( $step, self::STEPS, true ) + 1 ) ];
 		if ( ! empty( $_POST['skip'] ) ) {
 			self::set_state( array( 'step' => $next ) );
-			wp_safe_redirect( self::url( $next ) );
-			exit;
+			self::redirect( self::url( $next ) );
+			return;
 		}
 		$in   = isset( $_POST['ffl_sot'] ) && is_array( $_POST['ffl_sot'] ) ? map_deep( wp_unslash( $_POST['ffl_sot'] ), 'sanitize_text_field' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$warn = array();
@@ -575,7 +574,20 @@ final class SetupWizard {
 			self::flash( 'warning', __( 'Saved, with notes:', 'ffl-sot-checkout' ), $warn );
 		}
 		self::set_state( array( 'step' => $next ) );
-		wp_safe_redirect( self::url( $next ) );
+		self::redirect( self::url( $next ) );
+	}
+
+	/**
+	 * Redirect after a wizard action. Keep going quietly under WP-CLI or if
+	 * headers were already sent; the browser still redirects and stops.
+	 *
+	 * @param string $url Destination URL.
+	 */
+	private static function redirect( string $url ): void {
+		if ( ( defined( 'WP_CLI' ) && WP_CLI ) || headers_sent() ) {
+			return;
+		}
+		wp_safe_redirect( $url );
 		exit;
 	}
 

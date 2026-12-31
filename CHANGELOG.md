@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [0.3.1] - 2026-12-31
 
+### Fixed
+- Setup wizard no longer redirects or exits under WP-CLI or after headers were sent, so CLI runs save quietly.
+
 ### Added
 - Notice in the setup wizard and on the settings page listing the checkout fields the plugin adds (State of residence, eligibility checkbox, NFA acknowledgement), so stores can turn off duplicates.
 - Settings to turn each of those three fields off individually (on by default), and the `ffl_sot_checkout_field_map` filter to read a store's existing fields instead.
