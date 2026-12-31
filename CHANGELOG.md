@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+## [0.2.2] - 2026-12-30
+
+### Changed
+- **Grok tools use the WordPress AI Client on WordPress 7.0+.** Requests go through
+  `wp_ai_client_prompt()`. WordPress ships no xAI provider, so the plugin registers a small
+  one unless another xAI provider is already registered. The endpoint is configured in
+  `src/Grok/provider.json`. WordPress 6.5 to 6.9 keep the direct Responses API call.
+  The tools stay off by default and still use the site owner's own key.
+
+### Added
+- **Developer actions for add-ons:** `ffl_sot_loaded`, `ffl_sot_order_recorded`,
+  `ffl_sot_transfer_status_changed`, `ffl_sot_dealers_imported`, `ffl_sot_settings_saved`.
+  Documented in the README. Nothing in the free plugin is locked or hidden behind them.
+- **Classic checkout browser tests** (`tests/e2e/specs/classic-checkout.spec.js`): accessory
+  vs FFL vs NFA fields, required-field errors, dealer pick by ZIP, and placed orders.
+
 ## [0.2.1] - 2026-12-30
 
 ### Fixed

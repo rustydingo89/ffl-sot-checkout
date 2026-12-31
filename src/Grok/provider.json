@@ -1,0 +1,4 @@
+{
+  "_comment": "Endpoint for the bundled xAI provider used through the WordPress AI Client (WordPress 7.0+). Kept out of PHP so the provider is configured as data.",
+  "base_url": "https://api.x.ai/v1"
+}

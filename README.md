@@ -159,6 +159,19 @@ add_filter( 'ffl_sot_transfer_rates', fn( $rates, $package, $quote ) => $rates, 
 add_filter( 'ffl_sot_customer_lines', fn( $lines, $order ) => $lines, 10, 2 );  // thank-you / email copy
 ```
 
+Actions (since 0.2.2), for add-ons and integrations:
+
+| Action | Arguments | Fires |
+| --- | --- | --- |
+| `ffl_sot_loaded` | `$version` | After the core registered its features. |
+| `ffl_sot_order_recorded` | `$order`, `$summary` | After checkout saved the transfer record on a new order (block and classic). On classic checkout WooCommerce saves the order afterwards. |
+| `ffl_sot_transfer_status_changed` | `$order`, `$new`, `$old` | After staff changed the transfer status in the order's transfer box. |
+| `ffl_sot_dealers_imported` | `$result` | After a dealer list import finished and the new tables are live. |
+| `ffl_sot_settings_saved` | `$settings`, `$tab` | After the settings screen saved. |
+
+The free plugin is complete on its own; these hooks only let other code observe or extend it.
+```
+
 Order meta, read with `$order->get_meta()`:
 
 - `_ffl_sot_has_ffl`, `_ffl_sot_has_nfa`
@@ -173,7 +186,7 @@ Dealer FFL copies marked on file are remembered in the `ffl_sot_ffl_on_file` opt
 
 ## Grok tools (optional)
 
-The Grok tools are off by default. To use them, enable them on the **Grok** tab and paste **your own** xAI API key. They call `POST https://api.x.ai/v1/responses` with model `grok-4.7`, which you can change, and they send `store: false`.
+The Grok tools are off by default. To use them, enable them on the **Grok** tab and paste **your own** xAI API key. On WordPress 7.0 and newer they send requests through the WordPress AI Client (`wp_ai_client_prompt()`); on WordPress 6.5 to 6.9 they call the xAI Responses API directly. Either way they use model `grok-4.7`, which you can change, and they send `store: false`.
 
 | Tool | What is sent | What happens |
 | --- | --- | --- |

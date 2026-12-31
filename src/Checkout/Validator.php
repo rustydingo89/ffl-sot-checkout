@@ -171,6 +171,8 @@ final class Validator {
 		}
 		Meta::record( $order, $summary, $fields, $fulfillment, $r['dealer'], $r['restriction'] );
 		$order->save();
+		/** This action is documented in src/Checkout/Validator.php, classic_save(). */
+		do_action( 'ffl_sot_order_recorded', $order, $summary );
 	}
 
 	/**
@@ -274,5 +276,17 @@ final class Validator {
 		}
 		$r = self::classic_eval( (array) $data, $summary );
 		Meta::record( $order, $summary, Fields::from_post(), $r['fulfillment'], $r['dealer'], $r['restriction'] );
+		/**
+		 * Fires after checkout saved the transfer record on a new order (block and classic checkout).
+		 *
+		 * The order is saved by WooCommerce after this hook on classic checkout, so
+		 * write meta with update_meta_data() and call $order->save() yourself if needed.
+		 *
+		 * @since 0.2.2
+		 *
+		 * @param \WC_Order             $order   The new order.
+		 * @param array<string,mixed> $summary Cart summary (has_ffl, has_nfa, ...).
+		 */
+		do_action( 'ffl_sot_order_recorded', $order, $summary );
 	}
 }

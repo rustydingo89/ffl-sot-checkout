@@ -38,9 +38,21 @@ final class Plugin {
 		Admin\SettingsPage::init();
 		Admin\SetupWizard::init();
 		add_action( 'admin_init', array( $this, 'privacy_policy' ) );
+		Grok\AiClient\AiBridge::init();
 		Grok\FlagSuggestions::init();
 		Grok\Explain::init();
 		Grok\CopyDrafts::init();
+
+		/**
+		 * Fires once the plugin has registered all of its features.
+		 *
+		 * Add-ons can hook here to know the free core is active.
+		 *
+		 * @since 0.2.2
+		 *
+		 * @param string $version Core plugin version.
+		 */
+		do_action( 'ffl_sot_loaded', FFL_SOT_VERSION );
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'ffl-sot', Dealers\Cli::class );

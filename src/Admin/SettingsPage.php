@@ -587,6 +587,15 @@ final class SettingsPage {
 			self::notice( 'success', __( 'Settings saved.', 'ffl-sot-checkout' ) );
 		}
 		Settings::update( $up );
+		/**
+		 * Fires after the settings screen saved the plugin settings.
+		 *
+		 * @since 0.2.2
+		 *
+		 * @param array<string,mixed> $settings Saved settings.
+		 * @param string              $tab      Settings tab that was saved.
+		 */
+		do_action( 'ffl_sot_settings_saved', Settings::all(), (string) $tab );
 		\FflSotCheckout\Products::flush_cache();
 		wp_safe_redirect( self::url( $tab ) );
 		exit;

@@ -173,11 +173,24 @@ final class AdminBox {
 		$old   = (string) $order->get_meta( Meta::STATUS );
 		if ( isset( $steps[ $new ] ) && $new !== $old ) {
 			$order->update_meta_data( Meta::STATUS, $new );
-			$notify = isset( $_POST['ffl_sot_notify'] );
+			$status_change = array( $new, $old );
+			$notify        = isset( $_POST['ffl_sot_notify'] );
 			/* translators: %s: status label. */
 			$order->add_order_note( sprintf( __( 'Transfer status: %s', 'ffl-sot-checkout' ), $steps[ $new ] ), $notify ? 1 : 0, true );
 		}
 		$order->save();
+		if ( isset( $status_change ) ) {
+			/**
+			 * Fires after staff changed the transfer status of an order in the transfer box.
+			 *
+			 * @since 0.2.2
+			 *
+			 * @param \WC_Order $order The order (saved).
+			 * @param string   $new   New status key.
+			 * @param string   $old   Previous status key.
+			 */
+			do_action( 'ffl_sot_transfer_status_changed', $order, $status_change[0], $status_change[1] );
+		}
 	}
 
 	/** For templates/tests. */

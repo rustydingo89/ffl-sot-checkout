@@ -1,6 +1,11 @@
 <?php
 /**
- * Minimal xAI Responses API client.
+ * Grok client for the optional admin tools.
+ *
+ * On WordPress 7.0+ requests go through the WordPress AI Client
+ * (wp_ai_client_prompt(), see AiClient\AiBridge). On WordPress 6.5-6.9,
+ * which have no AI Client, the same request is sent to the xAI Responses
+ * API directly.
  *
  * Off by default. Uses the site owner's own API key (stored as a
  * non-autoloaded option, never in code). Only admin-triggered requests are
@@ -12,6 +17,7 @@
 namespace FflSotCheckout\Grok;
 
 use FflSotCheckout\Core\GrokParser;
+use FflSotCheckout\Grok\AiClient\AiBridge;
 use FflSotCheckout\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -21,11 +27,23 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Client {
 
-	public const ENDPOINT     = 'https://api.x.ai/v1/responses';
 	public const USAGE_OPTION = 'ffl_sot_grok_usage';
 
 	public static function available(): bool {
 		return Settings::yes( 'grok_enabled' ) && '' !== Settings::api_key();
+	}
+
+	/**
+	 * Legacy endpoint for WordPress before 7.0: the base URL from
+	 * src/Grok/provider.json plus the Responses API path.
+	 */
+	public static function legacy_endpoint(): string {
+		$raw  = is_readable( __DIR__ . '/provider.json' ) ? file_get_contents( __DIR__ . '/provider.json' ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local plugin file.
+		$cfg  = is_string( $raw ) ? json_decode( $raw, true ) : null;
+		$base = is_array( $cfg ) && isset( $cfg['base_url'] ) && is_string( $cfg['base_url'] ) ? $cfg['base_url'] : '';
+		/** This filter is documented in src/Grok/AiClient/XaiProvider.php */
+		$base = (string) apply_filters( 'ffl_sot_grok_api_base', $base );
+		return '' === $base ? '' : untrailingslashit( $base ) . '/responses';
 	}
 
 	/** Requests made today (site time) and the daily cap. */
@@ -75,9 +93,21 @@ final class Client {
 		}
 		$model = sanitize_text_field( (string) Settings::get( 'grok_model' ) );
 		$model = '' !== $model ? $model : 'grok-4.7';
+		if ( AiBridge::supported() ) {
+			self::bump();
+			$out = AiBridge::respond( $instructions, GrokParser::redact( $input ), $model, $max_tokens );
+			if ( ! $out['ok'] ) {
+				$out['error'] = GrokParser::clip( $out['error'], 300 );
+			}
+			return $out;
+		}
+		$endpoint = self::legacy_endpoint();
+		if ( '' === $endpoint ) {
+			return $fail( __( 'The Grok API endpoint is not configured.', 'ffl-sot-checkout' ) );
+		}
 		self::bump();
 		$res = wp_remote_post(
-			self::ENDPOINT,
+			$endpoint,
 			array(
 				'timeout' => 60,
 				'headers' => array(

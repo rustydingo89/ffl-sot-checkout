@@ -100,13 +100,22 @@ final class Importer {
 			),
 			false
 		);
-		return array(
+		$result = array(
 			'ok'       => true,
 			'message'  => sprintf( 'Imported %1$d dealers (%2$d geocoded) and %3$d ZIP centroids.', $d['rows'], $geo, $zips ) . ( $d['skipped'] ? ' ' . sprintf( 1 === (int) $d['skipped'] ? 'Skipped %d row without a valid 15-character license number, state or ZIP.' : 'Skipped %d rows without a valid 15-character license number, state or ZIP.', $d['skipped'] ) : '' ),
 			'rows'     => $d['rows'],
 			'zips'     => $zips,
 			'geocoded' => $geo,
 		);
+		/**
+		 * Fires after a dealer list import finished and the new tables are live.
+		 *
+		 * @since 0.2.2
+		 *
+		 * @param array<string,mixed> $result Import result (ok, message, rows, zips, geocoded).
+		 */
+		do_action( 'ffl_sot_dealers_imported', $result );
+		return $result;
 	}
 
 	private static function drop( string $table ): void {

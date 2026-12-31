@@ -4,7 +4,7 @@ Tags: woocommerce, ffl, firearms, checkout, nfa
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,7 +67,7 @@ This plugin can contact third-party services only when a shop administrator opts
 
 = xAI Grok API (optional) =
 
-When an administrator enables Grok tools, enters their own xAI API key, and clicks a tool button in wp-admin, the plugin sends a request to the xAI Responses API at https://api.x.ai/v1/responses. The request may include product names and categories, blocked-cart summaries (rule IDs, product IDs and classes, states, the first three ZIP digits and fulfillment type), or non-personal shop settings and the administrator's notes, after automatic redaction. Customer names, addresses, emails, phone numbers and license numbers are never sent. Requests set `store: false`. Nothing is sent unless the tools are enabled and a key is saved, and nothing runs at checkout or on a schedule.
+When an administrator enables Grok tools, enters their own xAI API key, and clicks a tool button in wp-admin, the plugin sends a request to the xAI API (https://api.x.ai/v1/). On WordPress 7.0 and newer the request goes through the WordPress AI Client to the chat completions endpoint; on WordPress 6.5 to 6.9 it goes directly to the Responses API. The request may include product names and categories, blocked-cart summaries (rule IDs, product IDs and classes, states, the first three ZIP digits and fulfillment type), or non-personal shop settings and the administrator's notes, after automatic redaction. Customer names, addresses, emails, phone numbers and license numbers are never sent. Direct requests on WordPress 6.5 to 6.9 set `store: false`. Nothing is sent unless the tools are enabled and a key is saved, and nothing runs at checkout or on a schedule.
 
 * Service: https://x.ai/
 * Terms of Service: https://x.ai/legal/terms-of-service
@@ -93,6 +93,11 @@ An "Verify with ATF FFL eZ Check" button on the order screen is a link to ATF's 
 
 == Changelog ==
 
+= 0.2.2 =
+* Changed: on WordPress 7.0 and newer, the optional Grok tools send requests through the WordPress AI Client instead of calling the xAI API directly. Still off by default, still your own key.
+* Added: developer actions for add-ons (ffl_sot_loaded, ffl_sot_order_recorded, ffl_sot_transfer_status_changed, ffl_sot_dealers_imported, ffl_sot_settings_saved).
+* Added: browser tests for the classic checkout.
+
 = 0.2.1 =
 * Fix: on a new store with no shipping zones, WooCommerce skipped shipping, so the pickup / ship-to-dealer choices never appeared and firearm orders could be placed with no transfer choice. The transfer choices now show without any shipping-zone setup, and ordinary items get a free "Shipping" option until you add your own rates.
 
@@ -112,6 +117,9 @@ An "Verify with ATF FFL eZ Check" button on the order screen is a link to ATF's 
 * First release: product flags, transfer shipping, dealer finder, pickup and restriction rules, HPOS order box, optional Grok tools (off by default), and server-side checkout validation.
 
 == Upgrade Notice ==
+
+= 0.2.2 =
+Optional Grok tools now use the WordPress AI Client on WordPress 7.0+. Adds developer hooks for add-ons.
 
 = 0.2.1 =
 Fixes firearm checkout on stores that have not set up shipping zones yet.
